@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { SEASONS, SEASON_NUMBERS, SITE_DOMAIN, seasonYears } from "./src/logic.js";
+import { SEASONS, SEASON_NUMBERS, SITE_DOMAIN, seasonPageTitle, seasonYears } from "./src/logic.js";
 
 /* ============================================================
    A PAGE FOR EVERY SEASON
@@ -29,7 +29,7 @@ export function seasonHead(season, hasPicture) {
   const title = `My peak SNL season is Season ${season}, ${meta.title}.`;
   const description = `Saturday Night Live has had ${SEASON_NUMBERS.length} seasons. The SNL Oracle picked mine in nine questions. Which season is yours?`;
   return {
-    pageTitle: `Season ${season}, ${seasonYears(season)}: ${meta.title}. The SNL Oracle`,
+    pageTitle: seasonPageTitle(season),
     title,
     description,
     url: `${origin}/s/${season}`,

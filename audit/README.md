@@ -100,7 +100,9 @@ What changed:
 
 Checked by drawing all 52 seasons with all 11 type names in both portrait shapes, and all 52 link pictures: 1,196 images, no text outside its frame or safe zone. The season number is never under 300px tall on a post or 350px on a story.
 
-Not checked: how each social app actually crops or covers these on a real phone. The safe zones are the commonly published ones, not something measured here.
+After it went live the same day, all 52 season pages were fetched from studio8h.fan: each answers at `/s/<N>` with its own title and its own picture, and a result link opens as a friend's result in both the new and the old form.
+
+Not checked: how each social app actually crops or covers these on a real phone, and what a pasted link looks like inside each app. The safe zones are the commonly published ones, not something measured here.
 
 ### Judgment calls worth a second opinion
 
@@ -116,5 +118,5 @@ These are opinions. Each one is a single table or list that is easy to change.
 ### What is not known
 
 - **How often the age guess is right for real people.** The site has no analytics. The "How close?" buttons on the age card do not report anywhere yet.
-- **Cast photos on the deployed site.** The photo code was run against the live Wikipedia API from a browser on December 9: 136 of 176 cast members get a photo and the other 40 get a monogram. The description check turned away a snooker player and a football player who share a name with a cast member. The same code has not yet been watched running on studio8h.fan.
+- **Cast photos on the deployed site.** The photo code was run against the live Wikipedia API from a browser on December 9: 136 of 176 cast members get a photo and the other 40 get a monogram. The description check turned away a snooker player and a football player who share a name with a cast member. After the rebuild went live on December 9 it was watched on studio8h.fan in a desktop browser: every photo asked for in a full run of the quiz loaded, 9 of 9 in the cast round and 7 of 7 on the result.
 - **Sketch references added in December** were checked by search where they were risky, and the rest come from memory of the show. Fans will find mistakes. The feedback link is on every result.

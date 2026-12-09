@@ -35,8 +35,7 @@ export * from "./data/sketches.js";
 
 export const FEEDBACK_URL = "https://tally.so/r/Gxqb6O";
 export const SITE_DOMAIN = "studio8h.fan";
-export const STORY_WIDTH = 1080;
-export const STORY_HEIGHT = 1920;
+export const SITE_TITLE = "The SNL Oracle";
 
 /* ============================================================
    THE FLOW: nine rounds.
@@ -726,6 +725,11 @@ export const seasonYears = (season) => {
   const meta = SEASONS[season];
   return meta ? `${meta.year}–${String(meta.end).slice(2)}` : "";
 };
+
+// The browser tab's name for a season's own page, and for a finished result.
+export const seasonPageTitle = (season) => (
+  SEASONS[season] ? `Season ${season}, ${seasonYears(season)}: ${SEASONS[season].title}. ${SITE_TITLE}` : SITE_TITLE
+);
 
 // Sanity check for anyone editing the tables: every name the data mentions
 // must be a real entry in the cast table. Used by audit/sim.js.

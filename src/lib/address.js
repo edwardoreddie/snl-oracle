@@ -1,4 +1,4 @@
-import { SITE_DOMAIN } from "../logic.js";
+import { SITE_DOMAIN, SITE_TITLE, seasonPageTitle } from "../logic.js";
 import { PREVIEW } from "./preview.js";
 
 /* ============================================================
@@ -35,15 +35,22 @@ function replace(url) {
   } catch (e) { /* embedded preview */ }
 }
 
+// The tab is named for the season in the address. Someone who arrives on a
+// friend's link and then takes the quiz should not keep the friend's season up there.
+const nameTab = (title) => { if (typeof document !== "undefined") document.title = title; };
+
 // A preview copy is one file with no pages of its own, so it keeps to the query string.
 export function setResultAddress(season, typeId) {
+  if (typeof window === "undefined") return;
   if (PREVIEW) replace(`${window.location.pathname}?s=${season}${typeId ? `&a=${encodeURIComponent(typeId)}` : ""}`);
   else replace(resultPath(season, typeId));
+  nameTab(seasonPageTitle(season));
 }
 
 export function clearAddress() {
   if (typeof window === "undefined") return;
   replace(PREVIEW ? window.location.pathname : "/");
+  nameTab(SITE_TITLE);
 }
 
 // Share links always point at the real site, wherever this copy is running.
