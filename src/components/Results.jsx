@@ -4,6 +4,7 @@ import {
   HOT_TAKES,
   LORNE_THEORY,
   SEASONS,
+  SEASON_NUMBERS,
   archetypeFromPicks,
   castOf,
   compareSeasons,
@@ -25,10 +26,10 @@ import {
   youtubeLink,
 } from "../logic.js";
 import { initials } from "../lib/photos.js";
-import { setAddress, shareOrigin } from "../lib/address.js";
+import { resultPath, setResultAddress, shareOrigin } from "../lib/address.js";
 import { PREVIEW } from "../lib/preview.js";
 import { FIVE_TIMERS, GOODNIGHTS } from "../data/eggs.js";
-import { generateStoryImage } from "../lib/story.js";
+import { generateShareImage, shareAlt, SHARE_FORMATS } from "../lib/share.js";
 
 /* ============================================================
    THE RESULT PAGE, top to bottom:
@@ -387,23 +388,36 @@ export function Results({ picks, photos, friend, fiveTimer = false, onReset }) {
 
   // The share link carries the season and the type, nothing else.
   const typeId = primaryAspectFor(picks, season);
-  const params = new URLSearchParams();
-  params.set("s", String(season));
-  if (typeId) params.set("a", typeId);
-  const resultUrl = `${shareOrigin()}/?${params.toString()}`;
+  const resultUrl = `${shareOrigin()}${resultPath(season, typeId)}`;
   useEffect(() => {
-    setAddress(`?${params.toString()}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setResultAddress(season, typeId);
   }, [season, typeId]);
 
+  // The caption has to stand on its own too: some apps keep it and drop the picture.
   const caption = [
-    `My SNL Oracle peak season: S${season} (${meta.year}–${meta.end}), ${meta.title}.`,
-    HOT_TAKES[season] ? `\n"${HOT_TAKES[season]}"\n` : "",
+    `My peak SNL season is Season ${season} (${seasonYears(season)}), ${meta.title}. The SNL Oracle picked it out of all ${SEASON_NUMBERS.length} in nine questions.`,
+    HOT_TAKES[season] ? `\nIt says: "${HOT_TAKES[season]}"\n` : "",
     ageReply === "dead" ? "It also guessed my age on the first try." : "",
-    `I'm ${archetype.name}. Find your peak: ${resultUrl}`,
+    `It calls me ${archetype.name}. Which season is yours? ${resultUrl}`,
   ].filter(Boolean).join("\n");
 
-  const filename = `snl-oracle-s${season}.png`;
+  // The picture is drawn once the share card is on screen, so the fan sees
+  // what they are about to send, and the share sheet opens without a wait.
+  const [shape, setShape] = useState("post");
+  const [images, setImages] = useState({});
+  const image = images[shape] || null;
+  const typeName = archetype.name;
+  useEffect(() => {
+    if (!pastReadings || images[shape]) return undefined;
+    let live = true;
+    generateShareImage(season, archetype, shape)
+      .then((dataUrl) => { if (live && dataUrl) setImages((all) => ({ ...all, [shape]: dataUrl })); })
+      .catch(() => { /* the buttons try again and say so if it fails */ });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pastReadings, shape, season, typeName]);
+
+  const filename = `snl-oracle-s${season}-${shape}.png`;
   const download = (dataUrl) => {
     const link = document.createElement("a");
     link.download = filename;
@@ -421,7 +435,7 @@ export function Results({ picks, photos, friend, fiveTimer = false, onReset }) {
     setBusy(true);
     setError(null);
     try {
-      const dataUrl = await generateStoryImage(season, archetype);
+      const dataUrl = image || await generateShareImage(season, archetype, shape);
       if (!dataUrl) throw new Error("The image did not render. Try again.");
       await use(dataUrl);
     } catch (e) {
@@ -442,7 +456,7 @@ export function Results({ picks, photos, friend, fiveTimer = false, onReset }) {
         const blob = await (await fetch(dataUrl)).blob();
         const file = new File([blob], filename, { type: "image/png" });
         if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], text: caption, title: "My SNL Oracle result" });
+          await navigator.share({ files: [file], text: caption, title: "My peak SNL season" });
           return;
         }
       } catch (e) {
@@ -499,17 +513,27 @@ export function Results({ picks, photos, friend, fiveTimer = false, onReset }) {
       <section className="block" ref={shareRef}>
         <article className="card is-reply">
           <h2 className="prompt">Show somebody.</h2>
+          <p className="reply-text">Pick a shape. The caption comes with it.</p>
+          <div className="shapes" role="group" aria-label="Shape of the image">
+            {["post", "story"].map((id) => (
+              <button key={id} type="button" className={`shape${shape === id ? " is-on" : ""}`} aria-pressed={shape === id} onClick={() => setShape(id)}>
+                {SHARE_FORMATS[id].label}
+              </button>
+            ))}
+          </div>
+          <div className={`share-frame is-${shape}`}>
+            {image
+              ? <img src={image} alt={shareAlt(season, archetype)} width={SHARE_FORMATS[shape].width} height={SHARE_FORMATS[shape].height} />
+              : <p className="share-wait">Making the image</p>}
+          </div>
           {PREVIEW ? (
-            <p className="reply-text">This is a preview. Sharing, saving the image, the floating tip button, and cast photos are switched off here. They work on the real site.</p>
+            <p className="reply-text">This is a preview. Sharing and saving are switched off here, and so are cast photos and the tip button. They work on the real site.</p>
           ) : (
-            <>
-              <p className="reply-text">The image is sized for a story. The caption comes with it.</p>
-              <div className="button-col">
-                <button type="button" className="btn is-wide" onClick={handleShare} disabled={busy}>{busy ? "Making the image" : "Share my result"}</button>
-                <button type="button" className="btn is-second is-wide" onClick={handleSave} disabled={busy}>Save the image</button>
-                <button type="button" className="btn is-second is-wide" onClick={handleCopy}>Copy the caption</button>
-              </div>
-            </>
+            <div className="button-col">
+              <button type="button" className="btn is-wide" onClick={handleShare} disabled={busy}>{busy ? "Making the image" : "Share my result"}</button>
+              <button type="button" className="btn is-second is-wide" onClick={handleSave} disabled={busy}>Save the image</button>
+              <button type="button" className="btn is-second is-wide" onClick={handleCopy}>Copy the caption</button>
+            </div>
           )}
           {note && <p className="note" role="status">{note}</p>}
           {error && <p className="note is-error" role="alert">{error}</p>}

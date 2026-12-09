@@ -416,6 +416,27 @@ main { margin-top: 28px; }
 /* The share card lies on the stage a little crooked, like something handed to you. */
 .card.is-reply { margin: 0 2px; padding: 24px 20px 22px; transform: rotate(-1.1deg); }
 .reply-text { margin-top: 10px; color: var(--soft); }
+/* The share card shows the picture it is about to send. The story is drawn
+   narrower on the same black, so both shapes sit in one frame. */
+.shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 18px; }
+.shape {
+  min-height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: var(--step-body);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: background-color 0.15s ease;
+}
+.shape.is-on { background: var(--ink); color: var(--paper); }
+@media (hover: hover) { .shape:hover:not(.is-on) { background: var(--paper-3); } }
+.share-frame { display: grid; justify-items: center; margin-top: 6px; background: var(--stage); }
+.share-frame.is-story { padding: 0 17%; }
+.share-frame img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(74svh, 640px); }
+.share-wait { display: grid; place-items: center; aspect-ratio: 4 / 5; color: var(--dim); }
+.share-frame.is-story .share-wait { aspect-ratio: 9 / 16; }
 .note { margin-top: 12px; font-weight: 650; }
 .note.is-error { color: #8a1c12; }
 

@@ -13,7 +13,7 @@ import {
   topSeasons,
 } from "./logic.js";
 import { useWikipediaPhotos } from "./lib/photos.js";
-import { setAddress } from "./lib/address.js";
+import { clearAddress, readResultAddress } from "./lib/address.js";
 import { PREVIEW } from "./lib/preview.js";
 import { isShowtime } from "./data/eggs.js";
 import { Footer, Marquee } from "./components/Marquee.jsx";
@@ -71,9 +71,7 @@ const winnerOf = (picks) => topSeasons(scoreFromPicks(picks), 1)[0].season;
 function readStart() {
   if (typeof window === "undefined") return { picks: [], friend: null };
   const picks = restorePicks();
-  const params = new URLSearchParams(window.location.search);
-  const season = parseInt(params.get("s") || "", 10);
-  const typeId = params.get("a");
+  const { season, typeId } = readResultAddress();
   let friend = season && SEASONS[season] ? { season, type: ARCHETYPES[typeId] || null } : null;
   // A finished quiz whose result matches the link is the fan refreshing their
   // own result, not a friend's link.
@@ -163,11 +161,11 @@ export default function App() {
     setPicks([]);
     setRevealed(false);
     setFiveTimer(false);
-    setAddress();
+    clearAddress();
   };
   const begin = () => {
     setStarted(true);
-    setAddress();
+    clearAddress();
   };
 
   const onLanding = !started || (round === 0 && !finished);

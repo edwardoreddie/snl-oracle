@@ -28,7 +28,7 @@ The 52 lights across the top are the 52 seasons in order, 1975 on the left and t
   - An age guess. It checks Lorne Michaels's theory (your favorite cast is the one from high school) against the Monday quote and says whether the theory held.
   - The cast member the fan left out, found in the answers they gave.
   - Where to go next: a season at least eight years away where the fan's favorites have an heir.
-- A share card, a rewatch list, Peacock and YouTube links, and two runners-up.
+- A share image, a rewatch list, Peacock and YouTube links, and two runners-up.
 
 Arrive on a friend's link and the result also says how far apart the two of you are.
 
@@ -56,10 +56,14 @@ src/
   logic.js             scoring, question choice, the marquee, the readings
   components/          Marquee, Rounds, Results
   lib/photos.js        cast photos from Wikipedia, with a licence check
-  lib/story.js         the share image
+  lib/share.js         the share image, in three shapes
+  lib/address.js       where a result lives: /s/32?a=pretape
   index.css            the whole look, as one plain stylesheet
+public/share/          one link picture per season, drawn by audit/link-previews.mjs
+vite.config.js         writes a page for every season at build time, so pasted links preview properly
 audit/
   sim.js               the simulator. Run it after any change to the data or the logic.
+  link-previews.mjs    redraws the 52 link pictures
 ```
 
 ## Check the logic
@@ -79,6 +83,24 @@ npm run build      # outputs to dist/
 ```
 
 Every push to `main` deploys to studio8h.fan through Vercel. Pushes to other branches get a preview address.
+
+## Sharing
+
+The share image has to make sense to someone who has never seen the site. Every shape says the same four things in plain words: the show, how many seasons it has had, whose result this is, and where to get one.
+
+- **Post**, 1080 x 1350. The default. It holds up as a feed post without a caption.
+- **Story**, 1080 x 1920. Nothing sits in the top or bottom 260px, where story apps put their own controls.
+- **Link picture**, 1200 x 630. What shows under a result link pasted into a chat or a post.
+
+A result lives at `/s/32?a=pretape`. The site is one page, and the robots that build link previews never run it, so the build writes a small page for every season (`vite.config.js`) whose head already names the season and points at that season's picture in `public/share/`. Old links of the form `/?s=32&a=pretape` still open. They get the generic picture.
+
+**When a season is added or a year name changes**, redraw the link pictures and commit them:
+
+```bash
+node audit/link-previews.mjs     # the file's first lines say what it needs
+```
+
+A season with no picture falls back to the generic one, and the simulator's data check says which are missing.
 
 ## Photos and data
 

@@ -19,6 +19,7 @@
 
 import * as L from "../src/logic.js";
 import { CHARACTERS, NOT_CAST, findEgg } from "../src/data/eggs.js";
+import fs from "node:fs";
 
 const LAST = L.LAST_SEASON;
 const pct = (n, d) => (100 * n / d).toFixed(1) + "%";
@@ -80,6 +81,12 @@ console.log("=== 0. DATA CHECK ===");
 const problems = L.dataProblems();
 console.log(problems.length ? problems.map((p) => "  " + p).join("\n") : `  clean: ${L.ALL_CAST.length} cast, ${LAST} seasons, ${L.SKETCHES.length} sketches, ${L.MOMENT_OPTIONS.length} moments`);
 console.log("TARGET: clean");
+{
+  // Each season's page points at its own link picture. A missing one falls back to the generic picture.
+  const missing = L.SEASON_NUMBERS.filter((s) => !fs.existsSync(new URL(`../public/share/s${s}.png`, import.meta.url)));
+  console.log(`  link pictures: ${L.SEASON_NUMBERS.length - missing.length} of ${L.SEASON_NUMBERS.length}${missing.length ? `. Missing: ${missing.map((s) => "S" + s).join(" ")}. Run node audit/link-previews.mjs` : ""}`);
+  console.log("TARGET: every season has one");
+}
 
 // ---------- 1 and 2. Random answers ----------
 const N = 20000;

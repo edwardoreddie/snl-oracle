@@ -80,6 +80,28 @@ The direction was dealt by the skill ("the page is the object", seed 1578967860)
 
 Six small things, listed in the main README, all in `src/data/eggs.js`. Section 10 of the simulator checks them: every performer an egg names is in the cast table, nobody called "never in the cast" is in it, and typing all 176 cast names letter by letter trips nothing but "pat". That last check exists because the first version answered a search for "chris" with a line about Christopher Walken.
 
+### The share image (December 9)
+
+Eddie's note after going live: the share card shows the season but gives a stranger no idea what they are looking at, and it should be able to live as a post by itself.
+
+What was wrong with the first one:
+
+- It never said "Saturday Night Live" in words a stranger could read at a glance, and its top line ("The last light on is my season.") only made sense to someone who had taken the quiz.
+- The Oracle's line about the fan sat on the card unlabeled, so "you were there" read as if it were talking to the viewer.
+- It only came in the story shape, and the address sat in the bottom band where story apps draw their reply bar on some phones.
+- A pasted result link showed the same generic picture for every season.
+
+What changed:
+
+- Every shape now carries the show's name, the count of seasons, the result, the Oracle's line labeled as the Oracle's, a question for the viewer, and the address.
+- There is a feed post shape, and the story keeps everything out of the top and bottom 260px.
+- The result page shows the picture before it is shared, with a choice of shape.
+- A result now lives at `/s/32?a=pretape`, and every season has a page and a picture of its own for link previews.
+
+Checked by drawing all 52 seasons with all 11 type names in both portrait shapes, and all 52 link pictures: 1,196 images, no text outside its frame or safe zone. The season number is never under 300px tall on a post or 350px on a story.
+
+Not checked: how each social app actually crops or covers these on a real phone. The safe zones are the commonly published ones, not something measured here.
+
 ### Judgment calls worth a second opinion
 
 These are opinions. Each one is a single table or list that is easy to change.
