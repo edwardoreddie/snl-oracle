@@ -1,0 +1,128 @@
+/* ============================================================
+   SEASONS: one entry per season of the show.
+
+   title  a short name for the year, written to finish the sentence
+          "My peak season is 2006-07, ...". Shown on the result and in
+          the share caption, because "S32" means nothing to most people.
+   tag    the one-line summary shown under the result.
+
+   To add a season: add it here, add a HOT_TAKES line, bump nothing
+   else. LAST_SEASON is read from this table.
+   ============================================================ */
+export const SEASONS = {
+  1: { year: 1975, end: 1976, title: "the first one", tag: "The original. Belushi, Aykroyd, Chase, Curtin, Morris, Newman, Radner. Live from New York for the first time." },
+  2: { year: 1976, end: 1977, title: "the year Bill Murray showed up", tag: "Bill Murray joins. Chevy leaves. The Coneheads land and the format settles in." },
+  3: { year: 1977, end: 1978, title: "the Cheeseburger Cheeseburger year", tag: "Original cast at peak. Olympia Cafe. Coneheads. The Killer Bees." },
+  4: { year: 1978, end: 1979, title: "Belushi and Aykroyd's last year", tag: "Belushi and Aykroyd's last full season together. Two Wild and Crazy Guys at full power." },
+  5: { year: 1979, end: 1980, title: "the original cast's goodbye", tag: "Belushi and Aykroyd are gone. Murray and Radner carry the last year of the original cast." },
+  6: { year: 1980, end: 1981, title: "the year Eddie Murphy walked in", tag: "The reset. A whole new cast, most of it fired by spring. Eddie Murphy and Joe Piscopo survive." },
+  7: { year: 1981, end: 1982, title: "the year Eddie took over", tag: "Murphy ascendant. Mister Robinson's Neighborhood. Buckwheat. Dion Dion Dion." },
+  8: { year: 1982, end: 1983, title: "the Gumby and Buckwheat year", tag: "Murphy is the show. Gumby. Buckwheat gets shot. Velvet Jones." },
+  9: { year: 1983, end: 1984, title: "Eddie's last year", tag: "Murphy's farewell run. James Brown's Celebrity Hot Tub Party. The last Eddie season before the show nearly died." },
+  10: { year: 1984, end: 1985, title: "the all-star year", tag: "Billy Crystal, Martin Short, Christopher Guest. One season of total ringers. Synchronized swimmers." },
+  11: { year: 1985, end: 1986, title: "the wilderness year", tag: "The wilderness year. RDJ, Anthony Michael Hall, Joan Cusack. Lorne returns. Almost canceled." },
+  12: { year: 1986, end: 1987, title: "the year Hartman, Carvey, and Hooks arrived", tag: "Lorne's reset works. Hartman, Hooks, Carvey, Lovitz, Miller. The classic core era begins." },
+  13: { year: 1987, end: 1988, title: "the Hans and Franz year", tag: "Carvey's Church Lady takes over. Hartman is a chameleon. Sweeney Sisters." },
+  14: { year: 1988, end: 1989, title: "the year Wayne's World started", tag: "Wayne's World debuts. Hans and Franz pump you up. Hartman and Carvey at full stride." },
+  15: { year: 1989, end: 1990, title: "the Carvey as Bush year", tag: "Myers' first full season. Carvey doing Bush 41. Massive cultural footprint." },
+  16: { year: 1990, end: 1991, title: "the year Farley, Sandler, Rock, and Spade showed up", tag: "Sandler, Farley, Rock, Spade, Sweeney as featured. The bench gets stacked." },
+  17: { year: 1991, end: 1992, title: "the Wayne's World movie year", tag: "Wayne's World goes to film. Schwarzenegger pumps up with Hans and Franz. Coffee Talk debuts." },
+  18: { year: 1992, end: 1993, title: "the van down by the river year", tag: "Farley as Matt Foley van down by the river. Sandler's Opera Man. The bad-boys era hits stride." },
+  19: { year: 1993, end: 1994, title: "Phil Hartman's last year", tag: "Hartman's farewell. Farley and Sandler still standing. Major transition coming." },
+  20: { year: 1994, end: 1995, title: "the year the critics came for it", tag: "Norm takes Update. The widely-panned year. Critics calling for the show's death. Massive turnover coming." },
+  21: { year: 1995, end: 1996, title: "the year Ferrell walked in", tag: "Total reboot. Ferrell, Oteri, Hammond, Koechner, Quinn arrive. The show is reborn." },
+  22: { year: 1996, end: 1997, title: "the Celebrity Jeopardy year", tag: "Celebrity Jeopardy debuts. The Roxbury Guys. Spartan Cheerleaders. Tracy Morgan and Ana Gasteyer join." },
+  23: { year: 1997, end: 1998, title: "the year Norm got fired", tag: "Norm is fired mid-season and Colin Quinn takes Update. Mango arrives. Mary Katherine Gallagher peaks." },
+  24: { year: 1998, end: 1999, title: "the year Fallon showed up", tag: "Fallon, Sanz, Parnell join. Ferrell and Oteri at full power." },
+  25: { year: 1999, end: 2000, title: "the More Cowbell year", tag: "More Cowbell drops. 25th anniversary special. Ferrell at his apex. The show is must-see again." },
+  26: { year: 2000, end: 2001, title: "the Strategery year", tag: "Tina Fey takes Update with Jimmy Fallon. Maya's first full season. Bush vs Gore cold opens." },
+  27: { year: 2001, end: 2002, title: "Ferrell's last year", tag: "Post-9/11 season. Mayor Giuliani opens the show. Ferrell's final year. Poehler and Seth join." },
+  28: { year: 2002, end: 2003, title: "the year Forte and Armisen arrived", tag: "Forte and Armisen arrive. Ferrell era done. The show searches for a new identity." },
+  29: { year: 2003, end: 2004, title: "the Debbie Downer year", tag: "Tina and Jimmy on Update at peak. Debbie Downer. Kenan Thompson joins." },
+  30: { year: 2004, end: 2005, title: "the year Tina and Amy took the desk", tag: "Tina and Amy take the desk together. Sudeikis as featured. Bush re-elected and lampooned." },
+  31: { year: 2005, end: 2006, title: "the Lazy Sunday year", tag: "Lazy Sunday drops and the internet changes the show forever. Hader, Wiig, Samberg as rookies." },
+  32: { year: 2006, end: 2007, title: "the Dick in a Box year", tag: "Dick in a Box. Seth and Amy launch on Update. Peyton Manning's United Way. Lonely Island ignites." },
+  33: { year: 2007, end: 2008, title: "the strike year", tag: "Writers strike year. Iran So Far. The cast at maximum density." },
+  34: { year: 2008, end: 2009, title: "the Palin year", tag: "Palin season. Tina returns weekly. Poehler's farewell run. Election cold opens become event television." },
+  35: { year: 2009, end: 2010, title: "the Betty White year", tag: "Forte's farewell year. Wiig and Hader cement. Andy Samberg and Lonely Island still cooking." },
+  36: { year: 2010, end: 2011, title: "the year Stefon took over Update", tag: "Bayer, Killam, Pharoah arrive. Stefon emerges. Wiig's last hurrah approaches." },
+  37: { year: 2011, end: 2012, title: "Wiig and Samberg's last year", tag: "Wiig and Samberg's farewell. Stefon at peak. The Californians debuts." },
+  38: { year: 2012, end: 2013, title: "Hader and Armisen's last year", tag: "Strong and Bryant as featured. Hader and Armisen's last year. Timberlake joins the Five-Timers Club." },
+  39: { year: 2013, end: 2014, title: "the year Seth left the desk", tag: "Bennett and Mooney arrive. Strong joins Seth at the desk. Seth signs off in February and Jost takes the chair." },
+  40: { year: 2014, end: 2015, title: "the 40th anniversary year", tag: "Jost and Che debut on Update. McKinnon's Hillary. The 40th Anniversary special. Pete Davidson arrives." },
+  41: { year: 2015, end: 2016, title: "the year Trump hosted", tag: "Trump hosts during his campaign. Black Jeopardy hits its stride. Strong's Cathy Anne." },
+  42: { year: 2016, end: 2017, title: "the David S. Pumpkins year", tag: "Trump cold opens become defining. Baldwin and McKinnon's Hillary. Black Jeopardy with Tom Hanks. David S. Pumpkins." },
+  43: { year: 2017, end: 2018, title: "the Diner Lobster year", tag: "Gardner arrives. McKinnon's Kellyanne and Jeff Sessions. Diner Lobster with Mulaney." },
+  44: { year: 2018, end: 2019, title: "the year Sandler came back", tag: "Mulaney hosts. Bowen Yang as writer. McKinnon doing every guest impression. Pete Davidson era." },
+  45: { year: 2019, end: 2020, title: "the year the show went home", tag: "Bowen Yang joins. COVID hits in March. The show goes remote for the first time ever." },
+  46: { year: 2020, end: 2021, title: "the pandemic election year", tag: "Pandemic season. Jim Carrey as Biden. Maya Rudolph wins Emmy as Kamala. Election cold opens again." },
+  47: { year: 2021, end: 2022, title: "the year McKinnon said goodbye", tag: "Please Don't Destroy debut. Sarah Sherman arrives. McKinnon, Bryant, Mooney, Davidson all leave at year's end." },
+  48: { year: 2022, end: 2023, title: "the rebuilding year", tag: "Marcello Hernández. Massive cast turnover. Strong's farewell. Total identity reset." },
+  49: { year: 2023, end: 2024, title: "the Washington's Dream year", tag: "Post-strike return. Sarah Sherman, Bowen Yang, Marcello in their bag. JAJ's Trump cemented." },
+  50: { year: 2024, end: 2025, title: "the 50th", tag: "50th anniversary season. SNL50 special airs. Maya returns as Kamala. Old guard returns en masse." },
+  51: { year: 2025, end: 2026, title: "the 1,000th episode year", tag: "1000th episode. Bowen's farewell at Christmas. Five new featured players. Will Ferrell hosts the finale." },
+  52: { year: 2026, end: 2027, title: "the one on the air right now", tag: "Still on the air. Fineman and Bowen are gone, Grace Reiter and Saidah Belo-Osagie arrive, and David S. Pumpkins comes back for Halloween.", inProgress: true },
+};
+
+export const LAST_SEASON = Math.max(...Object.keys(SEASONS).map(Number));
+export const SEASON_NUMBERS = Array.from({ length: LAST_SEASON }, (_, i) => i + 1);
+
+/* ============================================================
+   HOT TAKES: one line per season about the fan who landed there.
+   Printed in quotes on the share image and in the share caption.
+   Keep each under 112 characters so it fits three lines on the image.
+   ============================================================ */
+export const HOT_TAKES = {
+  1: "You picked the one every other season gets measured against. Bold, or you were there.",
+  2: "Murray's first year and the show finding its shape. You like the part before the myth hardened.",
+  3: "The original cast at full power. You don't need anything after Cheeseburger Cheeseburger.",
+  4: "Belushi and Aykroyd's last full year together. You got in before the exits.",
+  5: "No Belushi, and Murray and Radner carried it anyway. You root for whoever's left standing.",
+  6: "The year NBC almost pulled the plug. Nobody can accuse you of bandwagoning.",
+  7: "Eddie arrives and the show gets a pulse. You know exactly who saved it.",
+  8: "Gumby. Buckwheat. Velvet Jones. Eddie's show, full stop, and you came for him.",
+  9: "Eddie's last run before the movies took him. You like a farewell tour more than a debut.",
+  10: "Crystal, Short, Guest, one season only. You like your ringers rented, not raised.",
+  11: "The wilderness year with RDJ and Joan Cusack. You're a completist or you were 15.",
+  12: "Hartman, Carvey, Hooks, Lovitz. The reset that worked. You like watching a machine get built.",
+  13: "Church Lady's coronation. Well, isn't that special. You quote things.",
+  14: "Wayne's World is born and Hans and Franz pump you up. You like your catchphrases at peak volume.",
+  15: "Carvey's Bush 41 at its best and Myers just getting started. You like a cast at cruising altitude.",
+  16: "Sandler, Farley, Rock, and Spade arrive as featured. You spotted the bench before it was famous.",
+  17: "Wayne's World hits theaters and Coffee Talk debuts. You like it big and you like it verklempt.",
+  18: "Matt Foley. Opera Man. Farley at full throttle. You like it loud and you're not sorry.",
+  19: "Hartman's last year. Farley and Sandler still standing. You like the end of an era better than the start.",
+  20: "The year the critics buried the show. You were there for Norm anyway.",
+  21: "Ferrell, Oteri, Hammond, and Quinn walk in. You like a fresh start with a chip on its shoulder.",
+  22: "Celebrity Jeopardy, the Roxbury Guys, the Spartans. Catchphrases everywhere. You quote things at parties.",
+  23: "Norm gets fired mid-season and the Roxbury Guys keep bobbing. You like your comedy with a grudge.",
+  24: "Fallon, Sanz, and Parnell arrive with Ferrell and Oteri at full power. You like a deep bench.",
+  25: "More Cowbell and the 25th anniversary. You picked the year the show felt invincible.",
+  26: "Tina takes the desk with Jimmy. Bush v. Gore all fall. You like it smart and a little smug.",
+  27: "Giuliani opens the show after 9/11. Ferrell's last year. You picked the season that had to mean something.",
+  28: "Forte and Armisen arrive and almost nobody notices. You notice.",
+  29: "Debbie Downer, Tina and Jimmy at their peak, Kenan's rookie year. Wah wah waaah. You're fine with it.",
+  30: "Tina and Amy share the desk. The friend-group era starts here. You like a cast that likes each other.",
+  31: "Lazy Sunday breaks the internet. Hader, Wiig, and Samberg as rookies. You were early, and you know it.",
+  32: "Dick in a Box. Peyton Manning's United Way. Seth and Amy launch. The pre-tape peak, and you were there.",
+  33: "The writers' strike year with Iran So Far. You take density over polish.",
+  34: "Palin. All fall. Tina every week. You picked a cultural moment more than a season.",
+  35: "Stefon's first year at the desk, Forte's last. You like an era with a handoff in it.",
+  36: "Stefon settles in. Bayer and Killam arrive. You like the show right before it gets famous again.",
+  37: "The Californians. Stefon at peak. Wiig's farewell. A top-five season, and you're not shy about it.",
+  38: "Hader and Armisen's last year, Strong and Bryant's first. You like standing at the crossover.",
+  39: "Pharoah's Obama, Drunk Uncle at the desk, Mooney's pre-tapes. The last year before Jost and Che.",
+  40: "Jost and Che debut, McKinnon's Hillary, the 40th special. You like a big year.",
+  41: "Trump hosts mid-campaign and Black Jeopardy hits its stride. Strange and electric. So are you.",
+  42: "Hallelujah. David S. Pumpkins. Hanks on Black Jeopardy. Peak Trump-era SNL, and you were watching.",
+  43: "Diner Lobster. Welcome to Hell. Kellyanne and Sessions. Underrated, like most of your picks.",
+  44: "Mulaney hosting, Pete in his bag, Bowen in the writers' room. You like the year before the year.",
+  45: "The COVID season. Shows from living rooms. You picked the one nobody can compare to anything.",
+  46: "Bowen as the Iceberg. Maya as Kamala. Election-year urgency. You like the show at its most awake.",
+  47: "Sherman and Please Don't Destroy arrive, McKinnon says goodbye. You like a changing of the guard.",
+  48: "Marcello arrives, Cecily leaves, the cast resets. You like a new cast finding its feet.",
+  49: "The post-strike return. Bargatze's Washington. JAJ's Trump locked in. You caught the current era rising.",
+  50: "The 50th. SNL50. Maya returns as Kamala. You like a victory lap.",
+  51: "The 1000th episode and Bowen's goodbye. You like a milestone with a farewell attached.",
+  52: "The season still on the air. You watch it live, or you are 19.",
+};
