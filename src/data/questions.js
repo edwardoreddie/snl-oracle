@@ -28,8 +28,8 @@ export const MONDAY_ROUND = {
   type: "single",
   noScore: true,
   title: "MONDAY MORNING",
-  prompt: "Monday morning at school. What was everybody quoting?",
-  sub: "Go with the first one you actually heard in a hallway.",
+  prompt: "What was everybody quoting on Monday?",
+  sub: "At school, the Monday after a show. Go with the first one you actually heard in a hallway.",
   options: [
     { label: "“We are two wild and crazy guys!”", sub: "Also: Cheeseburger, cheeseburger. Land Shark.", from: 1975, to: 1980, oldest: true },
     { label: "“I'm Gumby, dammit!”", sub: "Also: Buckwheat. Mister Robinson. Anything Eddie did.", from: 1981, to: 1985 },
@@ -205,7 +205,7 @@ export const ASPECTS = {
     subQuestion: {
       id: "celebrity-era",
       title: "IMPRESSIONS",
-      prompt: "Whose impression of someone famous do you rewatch?",
+      prompt: "Whose impression do you rewatch?",
       options: [
         { label: "The 70s and 80s bench", sub: "Belushi's Joe Cocker. Murphy's Stevie Wonder. Piscopo's Sinatra.", who: ["John Belushi", "Eddie Murphy", "Joe Piscopo", "Dan Aykroyd", "Gilda Radner"], weight: { 1: 2, 2: 3, 3: 3, 4: 3, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3, 11: 2 } },
         { label: "Hartman, Carvey, and Lovitz doing everybody", sub: "Hartman's Sinatra. Carvey's Casey Kasem. Lovitz's Harvey Fierstein.", who: ["Phil Hartman", "Dana Carvey", "Jon Lovitz"], weight: { 12: 3, 13: 3, 14: 3, 15: 3, 16: 3, 17: 3, 18: 3, 19: 3, 20: 2 } },
@@ -293,8 +293,8 @@ export const CAST_ROUND = {
   id: "cast",
   type: "multi-cast",
   title: "NON-NEGOTIABLES",
-  prompt: "Pick up to 3 cast members you cannot live without.",
-  sub: "These weigh heavier than anything else.",
+  prompt: "Pick up to three you cannot live without.",
+  sub: "Cast members. These weigh heavier than anything else.",
   max: 3,
 };
 
@@ -384,7 +384,7 @@ export const TASTE_POOL = [
     id: "feel",
     type: "single",
     title: "THE FEEL",
-    prompt: "When SNL is at its best, what does it feel like?",
+    prompt: "At its best, what does SNL feel like?",
     options: [
       { label: "A New York theater company taking risks", sub: "Loose, raw, you can feel the audience.", weight: { 1: 2, 2: 2, 3: 2, 4: 2, 5: 1, 11: 1, 20: 1, 38: 1, 39: 1, 47: 1, 48: 1 } },
       { label: "A perfectly oiled comedy machine", sub: "Every sketch lands, no fat.", weight: { 12: 2, 13: 2, 14: 3, 15: 3, 22: 2, 23: 2, 24: 2, 25: 2, 32: 3, 33: 3, 34: 2, 42: 2 } },
@@ -416,7 +416,7 @@ export const TASTE_POOL = [
     id: "alumni",
     type: "single",
     title: "OFF THE CLOCK",
-    prompt: "Away from the show, which shelf have you worn out?",
+    prompt: "Which shelf have you worn out?",
     sub: "Movies and shows the cast made when they weren't in 8H.",
     options: [
       { label: "Animal House, Caddyshack, The Blues Brothers", who: ["John Belushi", "Chevy Chase", "Bill Murray", "Dan Aykroyd"], weight: { 1: 3, 2: 3, 3: 3, 4: 3, 5: 2 } },
@@ -467,7 +467,7 @@ export const SHARP_POOL = [
     id: "sketch-type",
     type: "single",
     title: "SKETCH TYPE",
-    prompt: "Pick the sketch type you can't live without.",
+    prompt: "Which kind of sketch is yours?",
     coveredBy: ["recurring", "pretape"],
     options: [
       { label: "The original repertory sketches", sub: "Coneheads. Olympia Cafe. Mister Robinson's Neighborhood.", weight: { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 2, 8: 2, 9: 2, 10: 2 } },
@@ -483,7 +483,7 @@ export const SHARP_POOL = [
     id: "host-era",
     type: "single",
     title: "THE HOST",
-    prompt: "Which kind of host episode do you live for?",
+    prompt: "Which kind of host do you live for?",
     coveredBy: ["host"],
     options: ASPECTS.host.subQuestion.options,
   },
@@ -491,7 +491,7 @@ export const SHARP_POOL = [
     id: "impression",
     type: "single",
     title: "THE PRESIDENT",
-    prompt: "Pick the political SNL you'd watch on loop.",
+    prompt: "Which political SNL would you loop?",
     coveredBy: ["topical", "cold-open"],
     options: ASPECTS.topical.subQuestion.options,
   },
@@ -499,7 +499,7 @@ export const SHARP_POOL = [
     id: "ten-to-one",
     type: "single",
     title: "10-TO-1",
-    prompt: "It's 12:55. What do you want the last sketch to be?",
+    prompt: "Which kind of weird belongs at 12:55?",
     coveredBy: ["ten-to-one"],
     options: ASPECTS["ten-to-one"].subQuestion.options,
   },

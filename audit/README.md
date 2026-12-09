@@ -52,6 +52,34 @@ From `node audit/sim.js`, December 9, 2026.
 - **Answer lists in rounds 7 and 8 are shown whole.** They had been cut down to the answers that fit the fan's front-runners. That hid Norm Macdonald from "Best Update desk" for a 2000s fan 43% of the time the question came up. Only the 58-answer moment round is cut down now. Recovery went up a point.
 - **The lights run in season order with years underneath.** They had been scattered so the era could not be read off the position, and nobody could tell what they were.
 
+### The design audit (December 9)
+
+Eddie's note: "I don't want this at all to look like AI design. Really audit the design." The first December look was measured with the taste skill's linter and inspector, and it was a catalogue of the things generated pages do by default.
+
+| Tell | Before | After |
+| --- | --- | --- |
+| Small labels above headings | 4 | 0 |
+| Tiny uppercase letter-spaced labels | on every screen | 0 |
+| Monospace type | all labels | 0 |
+| Star and arrow glyphs used as decoration | 6 | 0 |
+| Gradients | 4 | 0 |
+| Shadows and glows | 9 | 0 |
+| Hairline rules | 9 | 0 |
+| Boxes drawn with a 1px outline | 12 on the first screen | 0 |
+| Typefaces | 4 | 1 |
+| Body text size the inspector measured | 12px | 16px |
+| Inspector result on the first screen | 10 fail, 5 warn | 1 fail, 2 warn |
+
+The one failure left is real: the first screen has no photographs. The cast photos only appear from the cast round on, and a licensed picture of 30 Rock could not be fetched from the build sandbox. The two warnings are defended: the answer bars are the buttons on the first screen, and there is no honest video clip to use.
+
+Taking the tells out is half of it. What went in their place is one idea from the show itself: cue cards on a dark stage, pulled one at a time, with the marquee lights above. README has the rules the stylesheet keeps.
+
+The direction was dealt by the skill ("the page is the object", seed 1578967860). The dealt palette was oxblood on grey. The proportions were kept and the colours were taken from the subject: poster-board white, marker black, stage black, and bulb amber. The dealt hero needed a photograph of the room, which does not exist, so the first card takes its place.
+
+### The easter eggs (December 9)
+
+Six small things, listed in the main README, all in `src/data/eggs.js`. Section 10 of the simulator checks them: every performer an egg names is in the cast table, nobody called "never in the cast" is in it, and typing all 176 cast names letter by letter trips nothing but "pat". That last check exists because the first version answered a search for "chris" with a line about Christopher Walken.
+
 ### Judgment calls worth a second opinion
 
 These are opinions. Each one is a single table or list that is easy to change.

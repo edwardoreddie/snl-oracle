@@ -14,8 +14,11 @@
 //   6  the marquee         how many bulbs are lit after each round
 //   7  the readings        age guesses, the one you left out, where to go next
 //   8  catalog             every season has sketches to send people to
+//   9  cast pick           what one cast pick is worth
+//  10  easter eggs         every fact points at the cast table, and real names never trip one
 
 import * as L from "../src/logic.js";
+import { CHARACTERS, NOT_CAST, findEgg } from "../src/data/eggs.js";
 
 const LAST = L.LAST_SEASON;
 const pct = (n, d) => (100 * n / d).toFixed(1) + "%";
@@ -302,3 +305,30 @@ console.log("\n=== 9. CAST PICK, points to the best season ===");
   console.log(`  ${n.padEnd(16)} ${String(L.seasonsFor(n).length).padStart(2)} seasons -> ${best.score.toFixed(1)} pts, first lands on S${best.season}`);
 });
 console.log("TARGET: every pick between about 3 and 15");
+
+// ---------- 10. Easter eggs ----------
+console.log("\n=== 10. EASTER EGGS ===");
+{
+  const eggProblems = [];
+  CHARACTERS.forEach((c) => c.who.forEach((w) => { if (!L.ALL_CAST.includes(w)) eggProblems.push(`${w} (${c.keys[0]}) is not in the cast table`); }));
+  NOT_CAST.forEach((n) => n.keys.forEach((k) => { const hit = L.ALL_CAST.find((name) => name.toLowerCase() === k); if (hit) eggProblems.push(`${hit} is called "never in the cast" but is in the table`); }));
+  [...CHARACTERS, ...NOT_CAST].forEach((c) => c.keys.forEach((k) => {
+    const want = c.line || `That is ${c.who.join(" and ")}.`;
+    const got = findEgg(k);
+    if (!got || got.line !== want) eggProblems.push(`"${k}" finds ${got ? `"${got.line}"` : "nothing"}`);
+  }));
+  // Type every cast name letter by letter, from the first name and from each later word.
+  const tripped = new Set();
+  L.ALL_CAST.forEach((name) => {
+    const words = name.split(" ");
+    words.forEach((_, i) => {
+      const text = words.slice(i).join(" ");
+      for (let n = 3; n <= text.length; n++) if (findEgg(text.slice(0, n))) tripped.add(text.slice(0, n).toLowerCase());
+    });
+  });
+  const keys = [...CHARACTERS, ...NOT_CAST].reduce((n, c) => n + c.keys.length, 0);
+  console.log(eggProblems.length ? eggProblems.map((p) => "  " + p).join("\n") : `  clean: ${CHARACTERS.length} characters, ${NOT_CAST.length} people who were never in the cast, ${keys} search words`);
+  console.log(`  eggs tripped while typing a real cast name: ${tripped.size ? [...tripped].join(", ") : "none"}`);
+  console.log('TARGET: clean, and nothing tripped except "pat" (Pat is a character, and Patrick Weathers is still in the results)');
+}
+

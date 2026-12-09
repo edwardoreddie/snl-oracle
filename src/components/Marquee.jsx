@@ -1,4 +1,4 @@
-import { LAST_SEASON, SEASONS, SEASON_NUMBERS } from "../logic.js";
+import { FEEDBACK_URL, LAST_SEASON, SEASONS, SEASON_NUMBERS } from "../logic.js";
 
 /* ============================================================
    THE MARQUEE
@@ -24,18 +24,18 @@ const YEARS = SEASON_NUMBERS.filter((season) => (season - 1) % 10 === 0);
 
 const place = (season) => ((season - 1) / (LAST_SEASON - 1)) * 100;
 
-export function Marquee({ lit, winner = null, compact = false, caption = null }) {
+export function Marquee({ lit, winner = null, compact = false, caption = null, aside = null }) {
   const litSet = new Set(lit);
   return (
     <header className={`marquee${compact ? " is-compact" : ""}`}>
+      {compact && <h1 className="wordmark">The SNL Oracle</h1>}
       <div className="lights" aria-hidden="true">
         <div className="bulbs">
           {ROWS.map((row, r) => (
             <div className="bulb-row" key={r}>
-              {row.map((season, i) => {
+              {row.map((season) => {
                 const on = litSet.has(season);
-                const className = `bulb${on ? " is-lit" : ""}${on && season === winner ? " is-winner" : ""}`;
-                return <span key={season} className={className} style={{ animationDelay: `${((i * 7 + r * 3) % 11) * 0.29}s` }} />;
+                return <span key={season} className={`bulb${on ? " is-lit" : ""}${on && season === winner ? " is-winner" : ""}`} style={{ "--n": season - 1 }} />;
               })}
             </div>
           ))}
@@ -52,26 +52,33 @@ export function Marquee({ lit, winner = null, compact = false, caption = null })
         </div>
       </div>
       {caption && <p className="bulb-caption" aria-live="polite">{caption}</p>}
-      {!compact && <div className="marquee-kicker">★ LIVE FROM NEW YORK ★</div>}
-      <h1 className="marquee-title">The SNL Oracle</h1>
       {!compact && (
         <>
-          <p className="marquee-pitch">
-            Tell the Oracle what you love. It names your peak season, guesses your age, and hands you a rewatch list.
+          <h1 className="title">The SNL Oracle</h1>
+          <p className="pitch">
+            Tell it what you love about Saturday Night Live. It names your peak season, guesses your age, and hands you
+            a rewatch list. Nine questions, about two minutes.
           </p>
-          <p className="marquee-count">Nine questions. About two minutes.</p>
+          {aside && <p className="pitch is-aside">{aside}</p>}
         </>
       )}
     </header>
   );
 }
 
+// The back of the card. The sign-off is the one the Update desk used to close on.
 export function Footer() {
   return (
-    <footer className="footer">
-      <div className="footer-domain">studio8h.fan</div>
-      An unaffiliated fan project. Not associated with, endorsed by, or sponsored by NBC, Broadway Video, or Saturday
-      Night Live. SNL and all sketch and character names are property of their respective owners. Photos via Wikimedia.
+    <footer className="back">
+      <p className="back-signoff">Good night, and have a pleasant tomorrow.</p>
+      <p className="back-text">
+        Built by one fan. <a href={FEEDBACK_URL} target="_blank" rel="noreferrer">Found something off? Tell me.</a>
+      </p>
+      <p className="back-domain">studio8h.fan</p>
+      <p className="back-imprint">
+        An unaffiliated fan project. Not associated with, endorsed by, or sponsored by NBC, Broadway Video, or Saturday
+        Night Live. SNL and all sketch and character names are property of their respective owners. Photos via Wikimedia.
+      </p>
     </footer>
   );
 }

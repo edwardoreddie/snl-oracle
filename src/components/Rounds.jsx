@@ -8,48 +8,50 @@ import {
   castInEra,
   tenureLabel,
 } from "../logic.js";
-import { initials, nameHue } from "../lib/photos.js";
+import { RUNDOWN, findEgg } from "../data/eggs.js";
+import { initials } from "../lib/photos.js";
 
 /* ============================================================
    THE THREE KINDS OF ROUND
      SingleRound   tap one answer, move on
      LanesRound    pick three of eleven
      CastRound     pick up to three faces
-   Every round ends in the same dock: Back, how many seasons are
-   still lit, and a Next button when the round needs one.
+
+   Each round is a cue card: the prompt, then the answers as bars.
+   The cards still to come show as edges under it. The dock at the
+   bottom holds Back, the count, and Next when a round needs one.
    ============================================================ */
 
-function RoundHead({ q, round, total }) {
+// The card's corner mark: where this question would fall in an episode.
+function CardFoot({ round }) {
+  const slot = RUNDOWN[round];
+  if (!slot) return null;
   return (
-    <>
-      <div className="round-meta">
-        <span className="label">{q.title}</span>
-        <span className="label">{round + 1} of {total}</span>
-      </div>
-      <h2 className="round-prompt">{q.prompt}</h2>
-      {q.sub && <p className="round-sub">{q.sub}</p>}
-    </>
+    <p className="card-foot">
+      <span>{slot.slot}, {slot.time}</span>
+    </p>
   );
 }
 
-function Steps({ round, total }) {
+// One edge per card left in the stack, three at most.
+function Deck({ round, total }) {
+  const left = Math.min(3, total - round - 1);
+  if (left <= 0) return null;
   return (
-    <span className="steps" role="img" aria-label={`Question ${round + 1} of ${total}`}>
-      {Array.from({ length: total }).map((_, i) => (
-        <span key={i} className={`step${i < round ? " is-done" : ""}${i === round ? " is-now" : ""}`} />
-      ))}
-    </span>
+    <div className="deck" aria-hidden="true">
+      {Array.from({ length: left }).map((_, i) => <span key={i} />)}
+    </div>
   );
 }
 
-// Back on the left, where a thumb finds it. Progress in the middle, unless the
+// Back on the left, where a thumb finds it. The count in the middle, unless the
 // round has something to say (how many are picked). Next on the right when the
 // round needs one.
 function Dock({ onBack, children, action }) {
   return (
-    <nav className="dock">
+    <nav className="dock" aria-label="Quiz progress">
       {onBack ? (
-        <button type="button" className="btn is-quiet" onClick={onBack} aria-label="Back to the previous question">← Back</button>
+        <button type="button" className="btn is-quiet" onClick={onBack} aria-label="Back to the previous question">Back</button>
       ) : (
         <span className="dock-spacer" />
       )}
@@ -59,34 +61,45 @@ function Dock({ onBack, children, action }) {
   );
 }
 
+const Count = ({ round, total }) => <>Question <strong>{round + 1}</strong> of {total}</>;
+
 export function SingleRound({ q, round, total, onAnswer, onBack }) {
   const [chosen, setChosen] = useState(null);
   const choose = (option) => {
     if (chosen) return;
     setChosen(option.label);
-    // A beat of gold on the answer, so the tap visibly landed before the screen changes.
-    window.setTimeout(() => onAnswer(option), 190);
+    // A beat of highlighter on the answer, so the tap visibly landed before the card is pulled.
+    window.setTimeout(() => onAnswer(option), 200);
   };
   const twoUp = q.options.length > 6 && q.options.every((o) => o.label.length < 44);
   return (
     <div className="round">
-      <RoundHead q={q} round={round} total={total} />
-      <div className={`options${twoUp ? " is-two-up" : ""}`}>
-        {q.options.map((option) => (
-          <button
-            key={option.label}
-            type="button"
-            className={`option${chosen === option.label ? " is-chosen" : ""}${chosen && chosen !== option.label ? " is-fading" : ""}`}
-            onClick={() => choose(option)}
-          >
-            <span className="option-label">{option.label}</span>
-            {option.sub && <span className="option-sub">{option.sub}</span>}
-          </button>
-        ))}
-      </div>
-      <Dock onBack={onBack}>
-        <Steps round={round} total={total} />
-      </Dock>
+      <article className="card">
+        <h2 className="prompt">{q.prompt}</h2>
+        {q.sub && <p className="prompt-sub">{q.sub}</p>}
+        <div className={`options${twoUp ? " is-two-up" : ""}`}>
+          {q.options.map((option, i) => (
+            <button
+              key={option.label}
+              type="button"
+              className={`option${chosen === option.label ? " is-chosen" : ""}${chosen && chosen !== option.label ? " is-fading" : ""}`}
+              style={{ "--i": i }}
+              onClick={() => choose(option)}
+            >
+              <span className="option-label">{option.label}</span>
+              {option.sub && <span className="option-sub">{option.sub}</span>}
+            </button>
+          ))}
+        </div>
+        <CardFoot round={round} />
+      </article>
+      <Deck round={round} total={total} />
+      {/* The first card sits on the landing page, which has a footer and nothing to go back to. */}
+      {round > 0 && (
+        <Dock onBack={onBack}>
+          <Count round={round} total={total} />
+        </Dock>
+      )}
     </div>
   );
 }
@@ -101,32 +114,38 @@ export function LanesRound({ q, round, total, onAnswer, onBack }) {
   const remaining = q.min - selected.length;
   return (
     <div className="round">
-      <RoundHead q={q} round={round} total={total} />
-      <div className="options is-two-up">
-        {ASPECT_IDS.map((id) => {
-          const lane = ASPECTS[id];
-          const order = selected.indexOf(id) + 1;
-          return (
-            <button
-              key={id}
-              type="button"
-              className={`option has-badge${order ? " is-on" : ""}`}
-              aria-pressed={order > 0}
-              disabled={!order && selected.length >= q.max}
-              onClick={() => toggle(id)}
-            >
-              {order > 0 && <span className="option-badge" aria-hidden="true">{order}</span>}
-              <span className="option-label">{lane.label}</span>
-              <span className="option-sub">{lane.sub}</span>
-            </button>
-          );
-        })}
-      </div>
+      <article className="card">
+        <h2 className="prompt">{q.prompt}</h2>
+        {q.sub && <p className="prompt-sub">{q.sub}</p>}
+        <div className="options is-two-up">
+          {ASPECT_IDS.map((id, i) => {
+            const lane = ASPECTS[id];
+            const order = selected.indexOf(id) + 1;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`option has-order${order ? " is-on" : ""}`}
+                style={{ "--i": i }}
+                aria-pressed={order > 0}
+                disabled={!order && selected.length >= q.max}
+                onClick={() => toggle(id)}
+              >
+                <span className="option-label">{lane.label}</span>
+                <span className="option-sub">{lane.sub}</span>
+                {order > 0 && <span className="option-order" aria-hidden="true">{order}</span>}
+              </button>
+            );
+          })}
+        </div>
+        <CardFoot round={round} />
+      </article>
+      <Deck round={round} total={total} />
       <Dock
         onBack={onBack}
         action={
-          <button type="button" className="btn is-gold" disabled={!ready} onClick={() => ready && onAnswer(selected)}>
-            Next →
+          <button type="button" className="btn is-amber" disabled={!ready} onClick={() => ready && onAnswer(selected)}>
+            Next
           </button>
         }
       >
@@ -137,18 +156,10 @@ export function LanesRound({ q, round, total, onAnswer, onBack }) {
 }
 
 function Face({ name, photo, on, disabled, onToggle }) {
-  const hue = nameHue(name);
   return (
     <button type="button" className={`face${on ? " is-on" : ""}`} aria-pressed={on} disabled={disabled} onClick={() => onToggle(name)}>
-      <span
-        className="face-frame"
-        style={photo ? undefined : { background: `linear-gradient(135deg, hsl(${hue}, 55%, 22%) 0%, hsl(${(hue + 40) % 360}, 60%, 12%) 100%)` }}
-      >
-        {photo ? (
-          <img src={photo} alt="" loading="lazy" />
-        ) : (
-          <span className="face-initials" style={{ color: `hsl(${hue}, 60%, 76%)` }}>{initials(name)}</span>
-        )}
+      <span className="face-frame">
+        {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="face-initials">{initials(name)}</span>}
       </span>
       <span className="face-name">
         {name}
@@ -172,9 +183,12 @@ export function CastRound({ q, round, total, picks, photos, onAnswer, onBack }) 
 
   const search = query.trim().toLowerCase();
   const filtering = search.length > 0 || era !== null;
-  const everyone = ALL_CAST
+  // Type a character and the search finds who played them.
+  const egg = useMemo(() => findEgg(search), [search]);
+  const byName = ALL_CAST
     .filter((name) => (search ? name.toLowerCase().includes(search) : true))
     .filter((name) => (era ? castInEra(name, era) : true));
+  const everyone = egg ? [...egg.who, ...byName.filter((name) => !egg.who.includes(name))] : byName;
   const full = selected.length >= q.max;
 
   const face = (name) => (
@@ -183,12 +197,13 @@ export function CastRound({ q, round, total, picks, photos, onAnswer, onBack }) 
 
   return (
     <div className="round">
-      <RoundHead q={q} round={round} total={total} />
+      <article className="card">
+        <h2 className="prompt">{q.prompt}</h2>
+        {q.sub && <p className="prompt-sub">{q.sub}</p>}
 
-      <div className="cast-tools">
         <div className="cast-picked">
           {selected.length === 0 ? (
-            <span className="label is-red">Tap a face below</span>
+            <span className="cast-hint">Tap a face, or search.</span>
           ) : (
             selected.map((name) => (
               <button key={name} type="button" className="chip is-picked" onClick={() => toggle(name)} aria-label={`Remove ${name}`}>
@@ -205,49 +220,49 @@ export function CastRound({ q, round, total, picks, photos, onAnswer, onBack }) 
           placeholder={`Search all ${ALL_CAST.length} by name`}
           aria-label="Search the cast by name"
         />
-      </div>
+        {egg && <p className="cast-egg" role="status">{egg.line}</p>}
 
-      {!filtering && hunch.length > 0 && (
-        <section className="cast-section">
-          <div className="cast-section-head">
-            <span className="label is-gold">The Oracle's hunch</span>
-          </div>
-          <p className="cast-note">It thinks at least one of yours is in this row.</p>
-          <div className="faces">{hunch.map(face)}</div>
-        </section>
-      )}
-
-      <section className="cast-section">
-        <div className="cast-section-head">
-          <span className="label is-gold">Everyone</span>
-          {filtering && <span className="label">{everyone.length} of {ALL_CAST.length}</span>}
-        </div>
-        <div className="cast-eras">
-          {[{ id: null, label: "All" }, ...CAST_ERAS].map((chip) => (
-            <button key={chip.id || "all"} type="button" className={`chip${era === chip.id ? " is-on" : ""}`} aria-pressed={era === chip.id} onClick={() => setEra(chip.id)}>
-              {chip.label}
-            </button>
-          ))}
-        </div>
-        {filtering || showAll || hunch.length === 0 ? (
-          <div className="faces" style={{ marginTop: 16 }}>{everyone.map(face)}</div>
-        ) : (
-          <button type="button" className="btn is-wide" style={{ marginTop: 16 }} onClick={() => setShowAll(true)}>
-            Show all {ALL_CAST.length} faces
-          </button>
+        {!filtering && hunch.length > 0 && (
+          <section className="cast-section">
+            <h3 className="cast-head">The Oracle's hunch</h3>
+            <p className="cast-note">It thinks at least one of yours is in here.</p>
+            <div className="faces">{hunch.map(face)}</div>
+          </section>
         )}
-        {everyone.length === 0 && <p className="empty">Nobody in the cast matches that. Try part of a last name.</p>}
-      </section>
+
+        <section className="cast-section">
+          <h3 className="cast-head">{filtering ? `${everyone.length} of ${ALL_CAST.length}` : "Everyone"}</h3>
+          <div className="cast-eras">
+            {[{ id: null, label: "All" }, ...CAST_ERAS].map((chip) => (
+              <button key={chip.id || "all"} type="button" className={`chip${era === chip.id ? " is-on" : ""}`} aria-pressed={era === chip.id} onClick={() => setEra(chip.id)}>
+                {chip.label}
+              </button>
+            ))}
+          </div>
+          {filtering || showAll || hunch.length === 0 ? (
+            <div className="faces">{everyone.map(face)}</div>
+          ) : (
+            <div className="button-col">
+              <button type="button" className="btn is-second is-wide" onClick={() => setShowAll(true)}>
+                Show all {ALL_CAST.length} faces
+              </button>
+            </div>
+          )}
+          {everyone.length === 0 && !egg && <p className="empty">Nobody in the cast matches that. Try part of a last name.</p>}
+        </section>
+        <CardFoot round={round} />
+      </article>
+      <Deck round={round} total={total} />
 
       <Dock
         onBack={onBack}
         action={
-          <button type="button" className="btn is-gold" disabled={selected.length === 0} onClick={() => selected.length > 0 && onAnswer(selected)}>
-            Lock in →
+          <button type="button" className="btn is-amber" disabled={selected.length === 0} onClick={() => selected.length > 0 && onAnswer(selected)}>
+            Lock in
           </button>
         }
       >
-        {selected.length === 0 ? <Steps round={round} total={total} /> : <><strong>{selected.length}</strong> of {q.max} picked</>}
+        {selected.length === 0 ? <Count round={round} total={total} /> : <><strong>{selected.length}</strong> of {q.max} picked</>}
       </Dock>
     </div>
   );

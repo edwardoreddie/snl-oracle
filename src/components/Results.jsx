@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ASPECTS,
-  FEEDBACK_URL,
   HOT_TAKES,
   LORNE_THEORY,
   SEASONS,
@@ -28,6 +27,7 @@ import {
 import { initials } from "../lib/photos.js";
 import { setAddress, shareOrigin } from "../lib/address.js";
 import { PREVIEW } from "../lib/preview.js";
+import { FIVE_TIMERS, GOODNIGHTS } from "../data/eggs.js";
 import { generateStoryImage } from "../lib/story.js";
 
 /* ============================================================
@@ -84,14 +84,31 @@ function MiniFace({ name, photo, on = false, large = false }) {
   );
 }
 
-function SketchLinks({ sketches, showSeason = false }) {
+// Where a sketch would sit in the running order, from the lanes it belongs to.
+const SLOTS = [
+  ["cold-open", "Cold open"],
+  ["update", "Weekend Update"],
+  ["ten-to-one", "Ten to one"],
+  ["commercial", "Commercial"],
+  ["pretape", "Pre-tape"],
+  ["music", "Music"],
+  ["impressions", "Impression"],
+  ["topical", "Politics"],
+  ["host", "Host sketch"],
+  ["recurring", "Recurring sketch"],
+  ["loose", "Live sketch"],
+];
+const slotFor = (sketch) => (SLOTS.find(([lane]) => sketch.aspects.includes(lane)) || [null, "Sketch"])[1];
+
+// Sketches to look up, as bars: the slot, then the title. Each one opens a YouTube search.
+function SketchBars({ sketches }) {
   if (sketches.length === 0) return null;
   return (
-    <div className="links">
+    <div className="bars">
       {sketches.map((s) => (
-        <a key={`${s.season}-${s.title}`} className="link-row" href={sketchYouTubeUrl(s)} target="_blank" rel="noreferrer">
-          <span className="link-title">{s.title} →</span>
-          {showSeason && <span className="link-meta">S{s.season}</span>}
+        <a key={`${s.season}-${s.title}`} className="bar" href={sketchYouTubeUrl(s)} target="_blank" rel="noreferrer">
+          <span className="bar-slot">{slotFor(s)}</span>
+          <span className="bar-title">{s.title}</span>
         </a>
       ))}
     </div>
@@ -132,31 +149,29 @@ const AGE_REPLIES = {
   off: "Then the Oracle missed, and you are harder to read than most. That counts for more.",
 };
 
-function AgeCard({ number, age, season, reply, onReply }) {
+function AgeReading({ age, season, reply, onReply }) {
   const verdict = ageVerdict(age, season);
   return (
-    <div className="card">
-      <div className="card-kicker">
-        <span className="card-num">{number}</span>
-        <span className="label is-gold">Your age</span>
-      </div>
-      <div className="big-number">{age.guess}</div>
-      <div className="big-caption">The Oracle's guess, give or take three</div>
-      <p className="card-text"><strong>{verdict.head}.</strong> {verdict.text}</p>
-      <p className="card-source">{LORNE_THEORY.lead} “{LORNE_THEORY.quote}”</p>
-      <div className="card-ask">
-        <div className="label">How close?</div>
+    <div className="reading">
+      <p className="reading-number">{age.guess}</p>
+      <h3 className="reading-head">That is its guess at your age, give or take three.</h3>
+      <p className="reading-text"><strong>{verdict.head}.</strong> {verdict.text}</p>
+      <p className="reading-source">{LORNE_THEORY.lead} “{LORNE_THEORY.quote}”</p>
+      <div className="reading-ask">
         {reply ? (
-          <p className="card-reply">
+          <p className="reading-reply">
             {AGE_REPLIES[reply]}{" "}
-            {reply === "dead" && <a className="text-link" href={TIP_URL} target="_blank" rel="noreferrer">Tip the Oracle →</a>}
+            {reply === "dead" && <a href={TIP_URL} target="_blank" rel="noreferrer">Tip the Oracle.</a>}
           </p>
         ) : (
-          <div className="card-ask-row">
-            <button type="button" className="btn" onClick={() => onReply("dead")}>Dead on</button>
-            <button type="button" className="btn" onClick={() => onReply("close")}>Close</button>
-            <button type="button" className="btn" onClick={() => onReply("off")}>Not close</button>
-          </div>
+          <>
+            <p>How close?</p>
+            <div className="reading-ask-row">
+              <button type="button" className="btn" onClick={() => onReply("dead")}>Dead on</button>
+              <button type="button" className="btn" onClick={() => onReply("close")}>Close</button>
+              <button type="button" className="btn" onClick={() => onReply("off")}>Not close</button>
+            </div>
+          </>
         )}
       </div>
     </div>
@@ -165,76 +180,56 @@ function AgeCard({ number, age, season, reply, onReply }) {
 
 /* ---------- 2. The one you left out ---------- */
 
+// The heading already says who. This says why the Oracle noticed.
 function leftOutText(face, winner) {
   const labels = [...new Set(face.labels)];
   if (face.reason === "answers" && labels.length >= 2) {
-    return `You never picked ${face.name}, who is in ${numberWord(labels.length)} of your answers: ${joinWithAnd(labels.map(quoteLabel))}.`;
+    return `${face.name} is in ${numberWord(labels.length)} of your answers: ${joinWithAnd(labels.map(quoteLabel))}.`;
   }
   if (face.reason === "answers") {
-    return `You never picked ${face.name}. There is no ${quoteLabel(labels[0])} without ${face.name}.`;
+    return `There is no ${quoteLabel(labels[0])} without ${face.name}.`;
   }
   return face.everyTopSeason
-    ? `You never picked ${face.name}, who was there for all three of your top seasons.`
-    : `You never picked ${face.name}, who was right there in S${winner}.`;
+    ? `${face.name} was there for all three of your top seasons.`
+    : `${face.name} was right there in S${winner}.`;
 }
 
-function LeftOutCard({ number, face, winner, photos }) {
+function LeftOutReading({ face, winner, photos }) {
   return (
-    <div className="card">
-      <div className="card-kicker">
-        <span className="card-num">{number}</span>
-        <span className="label is-gold">The one you left out</span>
-      </div>
-      <div className="person">
+    <div className="reading">
+      <div className="reading-person">
         <MiniFace name={face.name} photo={photos[face.name]} large />
-        <div className="person-name">{face.name}</div>
+        <h3 className="reading-head is-big">You left out {face.name}.</h3>
       </div>
-      <p className="card-text">{leftOutText(face, winner)}</p>
+      <p className="reading-text">{leftOutText(face, winner)}</p>
     </div>
   );
 }
 
 /* ---------- 3. Where to go next ---------- */
 
-function NextCard({ number, next, lanes }) {
+function NextReading({ next, lanes }) {
   const meta = SEASONS[next.season];
   const sketches = pickSketches(next.season, lanes, 2);
   const strong = next.strongLanes.map((id) => LANE_PHRASE[id]).filter(Boolean);
   const here = next.here || [];
   return (
-    <div className="card">
-      <div className="card-kicker">
-        <span className="card-num">{number}</span>
-        <span className="label is-gold">Where to go next</span>
-      </div>
-      <div className="next-season">
-        <span className="next-number">S{next.season}</span>
-        <span className="next-years">{seasonYears(next.season)}</span>
-      </div>
-      <p className="card-text">
-        {capitalize(meta.title)}.
+    <div className="reading">
+      <h3 className="reading-head is-big">Next, watch Season {next.season}.</h3>
+      <p className="reading-text">
+        {seasonYears(next.season)}. {capitalize(meta.title)}.
         {here.length > 0 ? ` ${joinWithAnd(here)} ${here.length === 1 ? "is" : "are"} in the cast.` : ""}
         {next.pairs.length === 0 && here.length === 0 && strong.length === 0 ? " Different cast, different decade, and it still fits what you picked." : ""}
         {strong.length > 0 ? ` It is a strong year for ${joinWithAnd(strong)}.` : ""}
       </p>
       {next.pairs.length > 0 && (
-        <div className="pairs">
-          <div className="pairs-head">
-            <span className="label">If you love</span>
-            <span className="label">Look for</span>
-          </div>
-          {next.pairs.map((pair) => (
-            <div className="pair" key={pair.from}>
-              <span className="pair-from">{pair.from}</span>
-              <span className="pair-arrow" aria-hidden="true">→</span>
-              <span className="pair-to">{pair.to}</span>
-            </div>
-          ))}
-        </div>
+        <ul className="reading-pairs">
+          {next.pairs.map((pair) => <li key={pair.from}>If you love {pair.from}, look for {pair.to}.</li>)}
+        </ul>
       )}
-      <SketchLinks sketches={sketches} />
-      <div className="button-row">
-        <a className="btn is-teal" href={peacockLink(next.season)} target="_blank" rel="noreferrer">▶ S{next.season} on Peacock</a>
+      <SketchBars sketches={sketches} />
+      <div className="button-col">
+        <a className="btn is-wide" href={peacockLink(next.season)} target="_blank" rel="noreferrer">Season {next.season} on Peacock</a>
       </div>
     </div>
   );
@@ -252,13 +247,13 @@ function FriendCompare({ mine, theirs }) {
   if (apart > 0 && shared.length === 0) overlap = " Nobody was on both casts.";
   else if (apart > 0) overlap = ` ${joinWithAnd(notable)}${shared.length > notable.length ? ", and others," : ""} ${shared.length === 1 ? "was" : "were"} on both casts.`;
   return (
-    <div className="section">
-      <div className="section-head"><span className="label is-gold">You and your friend</span></div>
-      <p className="prose">
+    <section className="block">
+      <h2 className="block-head">You and your friend</h2>
+      <p className="block-text">
         {line}{overlap}
         {apart > 3 ? ` Meet in the middle: S${middle}, ${SEASONS[middle].title}.` : ""}
       </p>
-    </div>
+    </section>
   );
 }
 
@@ -344,7 +339,7 @@ function useKofi(enabled) {
 
 /* ============================================================ */
 
-export function Results({ picks, photos, friend, onReset }) {
+export function Results({ picks, photos, friend, fiveTimer = false, onReset }) {
   const scores = useMemo(() => scoreFromPicks(picks), [picks]);
   const top = useMemo(() => topSeasons(scores, 3), [scores]);
   const winner = top[0];
@@ -363,7 +358,6 @@ export function Results({ picks, photos, friend, onReset }) {
   }, [picks]);
 
   const [ageReply, setAgeReply] = useState(null);
-  const [showPicks, setShowPicks] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(null);
   const [error, setError] = useState(null);
@@ -390,7 +384,6 @@ export function Results({ picks, photos, friend, onReset }) {
     : gap > 0.15
       ? `Clear winner. S${runnerUp.season} was in the running.`
       : `Close call with S${runnerUp.season}. Both are yours.`;
-  const confidenceColor = gap > 0.35 ? "var(--gold)" : gap > 0.15 ? "var(--sand)" : "#ff6b76";
 
   // The share link carries the season and the type, nothing else.
   const typeId = primaryAspectFor(picks, season);
@@ -404,7 +397,7 @@ export function Results({ picks, photos, friend, onReset }) {
   }, [season, typeId]);
 
   const caption = [
-    `★ My SNL Oracle peak season: S${season} (${meta.year}–${meta.end}), ${meta.title} ★`,
+    `My SNL Oracle peak season: S${season} (${meta.year}–${meta.end}), ${meta.title}.`,
     HOT_TAKES[season] ? `\n"${HOT_TAKES[season]}"\n` : "",
     ageReply === "dead" ? "It also guessed my age on the first try." : "",
     `I'm ${archetype.name}. Find your peak: ${resultUrl}`,
@@ -472,11 +465,12 @@ export function Results({ picks, photos, friend, onReset }) {
 
   return (
     <div className="result">
-      <section className="hero">
-        <div className="label is-gold">Your peak season</div>
-        <div className="hero-number">S{season}</div>
-        <div className="hero-years">{seasonYears(season)}</div>
-        <p className="hero-title">{capitalize(meta.title)}.</p>
+      <article className="card is-hero">
+        <h2 className="hero-head">
+          <span className="hero-lead">Your peak season</span>
+          <span className="hero-number">S{season}</span>
+        </h2>
+        <p className="hero-years">{seasonYears(season)}. {capitalize(meta.title)}.</p>
         {meta.inProgress && <p className="hero-note">Still on the air, so this one can change.</p>}
         <div className="hero-cast">
           {shown.map((name) => <MiniFace key={name} name={name} photo={photos[name]} on={castPicks.includes(name)} />)}
@@ -484,102 +478,87 @@ export function Results({ picks, photos, friend, onReset }) {
         <p className="hero-castline">
           {named.join(", ")}{cast.length > named.length ? `, and ${cast.length - named.length} more` : ""}.
         </p>
-        <div className="hero-rule" />
-        <div className="label">You are</div>
-        <div className="hero-type">{archetype.name}</div>
-        <p className="hero-typeline">{archetype.line}</p>
-        <p className="hero-confidence" style={{ color: confidenceColor }}>{confidence}</p>
-      </section>
+        <p className="hero-type"><strong>You are {archetype.name}.</strong> {archetype.line}</p>
+        <p className="hero-confidence">{confidence}</p>
+        {fiveTimer && <p className="hero-egg">{FIVE_TIMERS}</p>}
+        <p className="card-foot">
+          <span>{GOODNIGHTS.slot}, {GOODNIGHTS.time}</span>
+          <span>The SNL Oracle</span>
+        </p>
+      </article>
 
       {friend && <FriendCompare mine={season} theirs={friend.season} />}
 
-      <section className="section">
-        <div className="section-head"><span className="label is-gold">Three things you didn't tell it</span></div>
-        <div className="readings">
-          {age && <AgeCard number={++cardNumber} age={age} season={season} reply={ageReply} onReply={setAgeReply} />}
-          {face && <LeftOutCard number={++cardNumber} face={face} winner={season} photos={photos} />}
-          {next && <NextCard number={++cardNumber} next={next} lanes={lanes} />}
+      <section className="block">
+        <h2 className="block-head">Three things you didn't tell it</h2>
+        {age && <AgeReading age={age} season={season} reply={ageReply} onReply={setAgeReply} />}
+        {face && <LeftOutReading face={face} winner={season} photos={photos} />}
+        {next && <NextReading next={next} lanes={lanes} />}
+      </section>
+
+      <section className="block" ref={shareRef}>
+        <article className="card is-reply">
+          <h2 className="prompt">Show somebody.</h2>
+          {PREVIEW ? (
+            <p className="reply-text">This is a preview. Sharing, saving the image, the floating tip button, and cast photos are switched off here. They work on the real site.</p>
+          ) : (
+            <>
+              <p className="reply-text">The image is sized for a story. The caption comes with it.</p>
+              <div className="button-col">
+                <button type="button" className="btn is-wide" onClick={handleShare} disabled={busy}>{busy ? "Making the image" : "Share my result"}</button>
+                <button type="button" className="btn is-second is-wide" onClick={handleSave} disabled={busy}>Save the image</button>
+                <button type="button" className="btn is-second is-wide" onClick={handleCopy}>Copy the caption</button>
+              </div>
+            </>
+          )}
+          {note && <p className="note" role="status">{note}</p>}
+          {error && <p className="note is-error" role="alert">{error}</p>}
+        </article>
+      </section>
+
+      <section className="field">
+        <h2 className="block-head">Why Season {season}</h2>
+        <p className="block-text">{whyLine(picks, winner)}</p>
+        {outvoted && <p className="block-text">{outvoted}</p>}
+        <p className="block-text is-dim">{meta.tag}</p>
+        <h2 className="giant">Tonight</h2>
+        <SketchBars sketches={tonight} />
+        <div className="button-col">
+          <a className="btn is-wide" href={peacockLink(season)} target="_blank" rel="noreferrer">Season {season} on Peacock</a>
+          <a className="btn is-second is-wide" href={youtubeLink(season)} target="_blank" rel="noreferrer">Best of {seasonYears(season)} on YouTube</a>
         </div>
       </section>
 
-      <section className="section" ref={shareRef}>
-        <div className="section-head"><span className="label is-gold">Share it</span></div>
-        {PREVIEW ? (
-          <p className="prose is-soft">This is a preview. Sharing, saving the image, the floating tip button, and cast photos are switched off here. They work on the real site.</p>
-        ) : (
-          <div className="button-row">
-            <button type="button" className="btn is-gold" onClick={handleShare} disabled={busy}>{busy ? "Rendering…" : "Share my result"}</button>
-            <button type="button" className="btn" onClick={handleSave} disabled={busy}>↓ Save image</button>
-            <button type="button" className="btn" onClick={handleCopy}>⎘ Copy caption</button>
-          </div>
-        )}
-        {note && <div className="note" role="status">✓ {note}</div>}
-        {error && <div className="note is-error" role="alert">✕ {error}</div>}
-      </section>
-
-      <section className="section">
-        <div className="section-head"><span className="label is-gold">Why this season</span></div>
-        <p className="prose">{whyLine(picks, winner)}</p>
-        {outvoted && <p className="prose">{outvoted}</p>}
-        <p className="prose is-soft">{meta.tag}</p>
-      </section>
-
-      <section className="section">
-        <div className="section-head"><span className="label is-gold">Watch tonight</span></div>
-        <SketchLinks sketches={tonight} />
-        <div className="button-row">
-          <a className="btn is-teal" href={peacockLink(season)} target="_blank" rel="noreferrer">▶ S{season} on Peacock</a>
-          <a className="btn is-red" href={youtubeLink(season)} target="_blank" rel="noreferrer">▶ Best of {seasonYears(season)}</a>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="section-head"><span className="label is-gold">Runners-up</span></div>
+      <section className="block">
+        <h2 className="block-head">Runners-up</h2>
         {top.slice(1).map((t, i) => (
           <div className="runner" key={t.season}>
-            <div className="runner-rank">{i + 2}</div>
-            <div>
-              <div>
-                <span className="runner-name">Season {t.season}</span>
-                <span className="runner-years">{seasonYears(t.season)}</span>
-              </div>
-              <p className="runner-text">{capitalize(SEASONS[t.season].title)}.</p>
-              <p className="runner-why">{runnerUpLines[i]}</p>
-              <div className="runner-links">
-                <a href={peacockLink(t.season)} target="_blank" rel="noreferrer" style={{ color: "var(--teal)" }}>Peacock →</a>
-                <a href={youtubeLink(t.season)} target="_blank" rel="noreferrer" style={{ color: "#ff6b76" }}>YouTube →</a>
-              </div>
-            </div>
+            <h3 className="runner-name">Season {t.season}, {seasonYears(t.season)}</h3>
+            <p className="runner-text">{capitalize(SEASONS[t.season].title)}. {runnerUpLines[i]}</p>
+            <p className="runner-links">
+              <a className="text-link" href={peacockLink(t.season)} target="_blank" rel="noreferrer">Peacock</a>
+              <a className="text-link" href={youtubeLink(t.season)} target="_blank" rel="noreferrer">YouTube</a>
+            </p>
           </div>
         ))}
       </section>
 
-      <section className="section">
-        <button type="button" className="btn is-quiet" style={{ paddingLeft: 0 }} aria-expanded={showPicks} onClick={() => setShowPicks(!showPicks)}>
-          {showPicks ? "Hide your answers" : "Show your answers"}
-        </button>
-        {showPicks && (
-          <div className="picks">
-            {picks.map((p, i) => {
-              let answer;
-              if (p.type === "aspects") answer = p.value.map((id) => ASPECTS[id]?.label).filter(Boolean).join(", ");
-              else if (p.type === "multi-cast") answer = p.value.join(", ");
-              else answer = p.value.label;
-              return (
-                <div className="pick-row" key={i}>
-                  <span className="pick-num">{i + 1}</span>
-                  <span className="pick-a">{answer}</span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+      <details className="answers">
+        <summary>Your nine answers</summary>
+        <ol>
+          {picks.map((p, i) => {
+            let answer;
+            if (p.type === "aspects") answer = p.value.map((id) => ASPECTS[id]?.label).filter(Boolean).join(", ");
+            else if (p.type === "multi-cast") answer = p.value.join(", ");
+            else answer = p.value.label;
+            return <li key={i}>{answer}</li>;
+          })}
+        </ol>
+      </details>
 
       <div className="closing">
-        <button type="button" className="btn is-outline-gold" onClick={onReset}>★ Run it back ★</button>
-        <a className="btn" href={TIP_URL} target="_blank" rel="noreferrer">Tip the Oracle</a>
-        <a className="text-link" href={FEEDBACK_URL} target="_blank" rel="noreferrer">Built by one fan. Found something off? Tell me →</a>
+        <button type="button" className="btn is-amber is-wide" onClick={onReset}>Run it back</button>
+        <a className="btn is-wide" href={TIP_URL} target="_blank" rel="noreferrer">Tip the Oracle</a>
       </div>
     </div>
   );
@@ -589,24 +568,18 @@ export function FriendResult({ friend, onStart }) {
   const meta = SEASONS[friend.season];
   return (
     <div className="friend">
-      <div className="label is-gold">★ A friend's result ★</div>
-      <section className="hero">
-        <div className="label">Their peak season</div>
-        <div className="hero-number">S{friend.season}</div>
-        <div className="hero-years">{seasonYears(friend.season)}</div>
-        <p className="hero-title">{capitalize(meta.title)}.</p>
-        {friend.type && (
-          <>
-            <div className="hero-rule" />
-            <div className="label">Their type</div>
-            <div className="hero-type">{friend.type.name}</div>
-          </>
-        )}
-      </section>
-      <div className="friend-cta">
-        <p className="prose is-soft">Take it yourself and the Oracle will tell you how far apart you two are.</p>
-        <button type="button" className="btn is-gold" onClick={onStart}>Find yours →</button>
-      </div>
+      <article className="card is-hero">
+        <h2 className="hero-head">
+          <span className="hero-lead">A friend's peak season</span>
+          <span className="hero-number">S{friend.season}</span>
+        </h2>
+        <p className="hero-years">{seasonYears(friend.season)}. {capitalize(meta.title)}.</p>
+        {friend.type && <p className="hero-type"><strong>They are {friend.type.name}.</strong></p>}
+        <p className="friend-text">Take it yourself and the Oracle will tell you how far apart you two are.</p>
+        <div className="button-col">
+          <button type="button" className="btn is-wide" onClick={onStart}>Find yours</button>
+        </div>
+      </article>
     </div>
   );
 }

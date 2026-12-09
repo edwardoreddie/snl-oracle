@@ -15,6 +15,7 @@ import {
 import { useWikipediaPhotos } from "./lib/photos.js";
 import { setAddress } from "./lib/address.js";
 import { PREVIEW } from "./lib/preview.js";
+import { isShowtime } from "./data/eggs.js";
 import { Footer, Marquee } from "./components/Marquee.jsx";
 import { CastRound, LanesRound, SingleRound } from "./components/Rounds.jsx";
 import { FriendResult, Results } from "./components/Results.jsx";
@@ -90,17 +91,31 @@ function readStart() {
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function Reveal({ onDone }) {
+// A full-stage line that holds for a beat. Tap it to skip.
+function TitleCard({ onDone, hold, children, note }) {
   useEffect(() => {
-    const timer = window.setTimeout(onDone, 1900);
+    const timer = window.setTimeout(onDone, hold);
     return () => window.clearTimeout(timer);
-  }, [onDone]);
+  }, [onDone, hold]);
   return (
-    <button type="button" className="reveal" onClick={onDone} style={{ background: "none", border: 0, width: "100%" }}>
-      <span className="reveal-line">The Oracle has it.</span>
-      <span className="label reveal-count">One light left</span>
+    <button type="button" className="title-card" onClick={onDone}>
+      <span className="title-card-line">{children}</span>
+      {note && <span className="title-card-note">{note}</span>}
     </button>
   );
+}
+
+// The fifth time through earns a sentence. Kept in the browser, counted only
+// when a quiz is actually finished, never on a refresh.
+const RUNS_KEY = "snl-oracle-runs";
+function countRun() {
+  try {
+    const runs = (parseInt(window.localStorage.getItem(RUNS_KEY) || "0", 10) || 0) + 1;
+    window.localStorage.setItem(RUNS_KEY, String(runs));
+    return runs;
+  } catch (e) {
+    return 0;
+  }
 }
 
 export default function App() {
@@ -109,6 +124,10 @@ export default function App() {
   const [friend] = useState(start.friend);
   const [started, setStarted] = useState(start.picks.length > 0 || !start.friend);
   const [revealed, setRevealed] = useState(start.picks.length >= TOTAL_ROUNDS);
+  // Every cold open ends on the same line. This one plays after the first answer.
+  const [opened, setOpened] = useState(start.picks.length > 0);
+  const [fiveTimer, setFiveTimer] = useState(false);
+  const showtime = useMemo(() => isShowtime(), []);
 
   const round = picks.length;
   const done = round >= TOTAL_ROUNDS;
@@ -133,12 +152,17 @@ export default function App() {
     if (!question) return;
     const next = [...picks, makePick(question, value)];
     setPicks(next);
-    if (next.length >= TOTAL_ROUNDS && prefersReducedMotion()) setRevealed(true);
+    if (prefersReducedMotion()) {
+      setOpened(true);
+      if (next.length >= TOTAL_ROUNDS) setRevealed(true);
+    }
+    if (next.length >= TOTAL_ROUNDS) setFiveTimer(countRun() === 5);
   };
   const back = () => setPicks(picks.slice(0, -1));
   const reset = () => {
     setPicks([]);
     setRevealed(false);
+    setFiveTimer(false);
     setAddress();
   };
   const begin = () => {
@@ -162,8 +186,8 @@ export default function App() {
   } else {
     caption = (
       <>
-        <strong>{lit.length}</strong> {lit.length === 1 ? "season" : "seasons"} still lit.
-        {switchedOff > 0 ? ` Your answer switched off ${switchedOff}.` : ""}
+        <span><strong>{lit.length}</strong> {lit.length === 1 ? "season" : "seasons"} still lit.</span>
+        {switchedOff > 0 && <span>Your answer switched off {switchedOff}.</span>}
       </>
     );
   }
@@ -171,21 +195,41 @@ export default function App() {
   let body;
   if (!started) {
     body = <FriendResult friend={friend} onStart={begin} />;
+  } else if (round === 1 && !opened) {
+    body = (
+      <TitleCard onDone={() => setOpened(true)} hold={1700}>
+        Live from New York, it's the SNL Oracle!
+      </TitleCard>
+    );
   } else if (!finished) {
     // Keyed by round so each question mounts fresh, with its own animation and state.
     if (question.type === "aspects") body = <LanesRound key={round} q={question} {...common} />;
     else if (question.type === "multi-cast") body = <CastRound key={round} q={question} picks={picks} photos={photos} {...common} />;
     else body = <SingleRound key={round} q={question} {...common} />;
   } else if (!revealed) {
-    body = <Reveal onDone={() => setRevealed(true)} />;
+    body = (
+      <TitleCard onDone={() => setRevealed(true)} hold={1900} note="The Oracle has it.">
+        One light left.
+      </TitleCard>
+    );
   } else {
-    body = <Results picks={picks} photos={photos} friend={friend} onReset={reset} />;
+    body = <Results picks={picks} photos={photos} friend={friend} fiveTimer={fiveTimer} onReset={reset} />;
   }
 
   return (
     <div className="stage">
-      <div className="column">
-        <Marquee lit={lit} winner={finished ? lit[0] : null} compact={!onLanding} caption={caption} />
+      <div className={`column${onLanding ? " is-landing" : ""}`}>
+        {/* The rail is the full height of the first row, so on a wide screen the
+            marquee can stick inside it and let go before it reaches the footer. */}
+        <div className="rail">
+          <Marquee
+            lit={lit}
+            winner={finished ? lit[0] : null}
+            compact={!onLanding}
+            caption={caption}
+            aside={showtime ? "It is on right now, you know." : null}
+          />
+        </div>
         <main>{body}</main>
         {(onLanding || (finished && revealed)) && <Footer />}
       </div>

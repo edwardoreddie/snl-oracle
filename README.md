@@ -52,6 +52,7 @@ src/
   data/cast.js         176 cast members and their seasons, billing order, hand-off table
   data/questions.js    every question and answer, with weights
   data/sketches.js     204 sketches for the rewatch lists
+  data/eggs.js         the running order, the character search, and the other easter eggs
   logic.js             scoring, question choice, the marquee, the readings
   components/          Marquee, Rounds, Results
   lib/photos.js        cast photos from Wikipedia, with a licence check
@@ -86,9 +87,32 @@ Every push to `main` deploys to studio8h.fan through Vercel. Pushes to other bra
 - Cast tenures, season notes, and sketch dates are hand-curated and error-prone. Check them against the show's Wikipedia season pages before trusting a change.
 - Streaming links go to the season on Peacock and to a YouTube search.
 
+## The look
+
+The show runs on cue cards: white poster board, black marker, held up in a dark studio and pulled away one at a time. So every question is a card on a black stage, the result is the last card in the stack, and the string of lights above them is the marquee.
+
+- Two flat fields, stage and paper. No gradients, shadows, glows, outlines, or hairlines.
+- One typeface, Bricolage Grotesque, in five sizes. The condensed heavy cut is for the name, the season number, and the two title cards.
+- One accent, amber: the lit bulbs, the answer you tapped, and the button that moves you forward.
+- Square corners. Nothing readable under 14px. Tap targets 48px or taller.
+- Cast photos are shown in greyscale so two hundred different Wikipedia portraits read as one set. A picked face goes back to colour.
+
+`audit/README.md` has the design audit that led here.
+
+## Easter eggs
+
+They live in `src/data/eggs.js`. None of them change a result.
+
+- Each card carries the slot it would have in an episode, from the cold open at 11:30 to the 12:55 sketch. The result is Goodnights at 1:00.
+- After the first answer, the cold open ends the way every cold open ends.
+- Type a character into the cast search and it finds who played them. Type someone who was never in the cast and it says so.
+- The fifth time through earns a place in the Five-Timers Club.
+- The footer signs off the way the Update desk used to.
+- From 11:30 Saturday night to 1:00, New York time, the first screen mentions that the show is on.
+
 ## Tech
 
-Vite and React 18. No CSS framework. Fonts (Limelight, Archivo Black, DM Mono, Newsreader) are bundled with the site through `@fontsource`.
+Vite and React 18. No CSS framework. The typeface is bundled with the site through `@fontsource-variable`, so nothing is fetched from a font service.
 
 ## License
 
