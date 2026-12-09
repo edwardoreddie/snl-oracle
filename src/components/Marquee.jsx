@@ -1,45 +1,57 @@
-import { LAST_SEASON, SEASON_NUMBERS } from "../logic.js";
+import { LAST_SEASON, SEASONS, SEASON_NUMBERS } from "../logic.js";
 
 /* ============================================================
    THE MARQUEE
 
-   The bulbs are the seasons, one each. They go dark as the Oracle
-   rules seasons out, and the last one lit is the answer. Seasons
-   are scattered across the two rows so a fan can watch the lights
-   go out without reading the era off the position.
+   A string of lights across the top, one per season, in order:
+   1975 on the left, this season on the right. Lights switch off as
+   the Oracle rules seasons out, and the last one lit is the answer.
+
+   The first version scattered the seasons so nobody could read the
+   era off the position. It looked good and explained nothing. In
+   order, with the years underneath, a fan can watch whole decades
+   go dark and see where the last light sits.
    ============================================================ */
 
-function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+// Two staggered rows that read as one line: odd seasons on top, even below.
+const ROWS = [
+  SEASON_NUMBERS.filter((season) => season % 2 === 1),
+  SEASON_NUMBERS.filter((season) => season % 2 === 0),
+];
 
-// A step that visits every seat exactly once, whatever the season count is.
-const STEP = (() => {
-  for (let step = 23; step < 23 + LAST_SEASON; step++) if (gcd(step, LAST_SEASON) === 1) return step;
-  return 1;
-})();
+// A year under every tenth season: 1975, 1985, and so on.
+const YEARS = SEASON_NUMBERS.filter((season) => (season - 1) % 10 === 0);
 
-const SEATS = (() => {
-  const seats = Array(LAST_SEASON).fill(null);
-  SEASON_NUMBERS.forEach((season) => { seats[(season * STEP) % LAST_SEASON] = season; });
-  const half = Math.ceil(LAST_SEASON / 2);
-  return [seats.slice(0, half), seats.slice(half)];
-})();
+const place = (season) => ((season - 1) / (LAST_SEASON - 1)) * 100;
 
 export function Marquee({ lit, winner = null, compact = false, caption = null }) {
   const litSet = new Set(lit);
   return (
     <header className={`marquee${compact ? " is-compact" : ""}`}>
-      <div className="bulbs" aria-hidden="true">
-        {SEATS.map((row, r) => (
-          <div className="bulb-row" key={r}>
-            {row.map((season, i) => {
-              const on = litSet.has(season);
-              const className = `bulb${on ? " is-lit" : ""}${on && season === winner ? " is-winner" : ""}`;
-              return <span key={season} className={className} style={{ animationDelay: `${((i * 7 + r * 3) % 11) * 0.29}s` }} />;
-            })}
-          </div>
-        ))}
+      <div className="lights" aria-hidden="true">
+        <div className="bulbs">
+          {ROWS.map((row, r) => (
+            <div className="bulb-row" key={r}>
+              {row.map((season, i) => {
+                const on = litSet.has(season);
+                const className = `bulb${on ? " is-lit" : ""}${on && season === winner ? " is-winner" : ""}`;
+                return <span key={season} className={className} style={{ animationDelay: `${((i * 7 + r * 3) % 11) * 0.29}s` }} />;
+              })}
+            </div>
+          ))}
+        </div>
+        <div className="bulb-years">
+          {YEARS.map((season, i) => {
+            const edge = i === 0 ? " is-first" : i === YEARS.length - 1 ? " is-last" : "";
+            return (
+              <span key={season} className={`bulb-year${edge}`} style={{ left: `${place(season)}%` }}>
+                {SEASONS[season].year}
+              </span>
+            );
+          })}
+        </div>
       </div>
-      {caption && <div className="bulb-caption" aria-live="polite">{caption}</div>}
+      {caption && <p className="bulb-caption" aria-live="polite">{caption}</p>}
       {!compact && <div className="marquee-kicker">★ LIVE FROM NEW YORK ★</div>}
       <h1 className="marquee-title">The SNL Oracle</h1>
       {!compact && (

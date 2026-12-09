@@ -22,7 +22,7 @@ A from-scratch read of the September quiz found four problems.
 - **Round 1 is new.** "Monday morning at school. What was everybody quoting?" dates the fan without asking. It scores nothing.
 - **The four rotating rounds became three chosen ones.** Rounds 7 and 8 are picked by how far apart the leading seasons would land on each question. Round 9 is always the moment, cut down to the seasons still in the running.
 - **Three readings on the result.** The age guess with a verdict on Lorne's theory, the cast member left out, and where to go next.
-- **The marquee.** 52 bulbs, one per season. They go dark as seasons fall out of reach.
+- **The marquee.** 52 lights, one per season, in order from 1975. They switch off as seasons fall out of reach, and the line underneath says what each answer did.
 - **Season 52 and its cast.** Fifteen returning tenures extended, Saidah Belo-Osagie and Grace Reiter added, six Season 52 sketches in the catalog.
 - **Data fixes.** Hot Tub moved to Season 9, Mango to Season 23, eight season tags corrected, several sketch dates corrected, vague sketch titles replaced with real ones.
 - **Cast scoring.** A performer's first two seasons count for less, except in the four years the cast was rebuilt from nothing (Seasons 1, 11, 12, 21).
@@ -31,21 +31,26 @@ A from-scratch read of the September quiz found four problems.
 
 ### Numbers
 
-From `node audit/sim.js`, December 8, 2026.
+From `node audit/sim.js`, December 9, 2026.
 
 | Check | September | Now | Target |
 | --- | --- | --- | --- |
-| Simulated fan gets their exact season back (light noise) | 79.5% | 87.8% | above 75% |
+| Simulated fan gets their exact season back (light noise) | 79.5% | 88.9% | above 75% |
 | Within one season (light noise) | 94.7% | 96.7% | above 93% |
-| Exact season (heavy noise) | 71.5% | 79.2% | |
-| Within one season (heavy noise) | 89.5% | 91.4% | |
-| Largest share of random quizzes won by one season | 5.9% | 5.7% | under 8% |
+| Exact season (heavy noise) | 71.5% | 80.2% | |
+| Within one season (heavy noise) | 89.5% | 91.7% | |
+| Largest share of random quizzes won by one season | 5.9% | 5.9% | under 8% |
 | Seasons that almost never win | 0 | 0 | 0 |
 | Named fan profiles landing in their era | 5 of 5 | 5 of 5 | 5 of 5 |
 | A star-picking fan finds a pick in the hunch row | not measured | 92.3% | above 90% |
-| Count on the marquee rises between rounds | not measured | 0.3% | rare |
+| Count on the marquee rises between rounds | not measured | 0.2% | rare |
 
 "Simulated fan" means a made-up fan of one season who answers the way the weight tables say that fan would, with some random answers mixed in. It measures whether the quiz is consistent with its own data. It does not measure whether real people agree with the result.
+
+### Changed after Eddie's first look (December 9)
+
+- **Answer lists in rounds 7 and 8 are shown whole.** They had been cut down to the answers that fit the fan's front-runners. That hid Norm Macdonald from "Best Update desk" for a 2000s fan 43% of the time the question came up. Only the 58-answer moment round is cut down now. Recovery went up a point.
+- **The lights run in season order with years underneath.** They had been scattered so the era could not be read off the position, and nobody could tell what they were.
 
 ### Judgment calls worth a second opinion
 
@@ -61,5 +66,5 @@ These are opinions. Each one is a single table or list that is easy to change.
 ### What is not known
 
 - **How often the age guess is right for real people.** The site has no analytics. The "How close?" buttons on the age card do not report anywhere yet.
-- **Whether the live Wikipedia photo check behaves.** It was tested against a mock. The build sandbox could not reach Wikipedia.
+- **Cast photos on the deployed site.** The photo code was run against the live Wikipedia API from a browser on December 9: 136 of 176 cast members get a photo and the other 40 get a monogram. The description check turned away a snooker player and a football player who share a name with a cast member. The same code has not yet been watched running on studio8h.fan.
 - **Sketch references added in December** were checked by search where they were risky, and the rest come from memory of the show. Fans will find mistakes. The feedback link is on every result.

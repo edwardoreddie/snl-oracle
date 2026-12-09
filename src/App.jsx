@@ -98,7 +98,7 @@ function Reveal({ onDone }) {
   return (
     <button type="button" className="reveal" onClick={onDone} style={{ background: "none", border: 0, width: "100%" }}>
       <span className="reveal-line">The Oracle has it.</span>
-      <span className="label reveal-count">One bulb left</span>
+      <span className="label reveal-count">One light left</span>
     </button>
   );
 }
@@ -115,6 +115,7 @@ export default function App() {
   const question = useMemo(() => (done ? null : nextQuestion(picks)), [picks, done]);
   const finished = done || (!question && round > 0);
   const lit = useMemo(() => (started ? litSeasons(picks) : SEASON_NUMBERS), [picks, started]);
+  const litBefore = useMemo(() => (started && picks.length > 0 ? litSeasons(picks.slice(0, -1)) : SEASON_NUMBERS), [picks, started]);
 
   useEffect(() => {
     storage.set(PICKS_KEY, picks.map((p) => (p.type === "single" ? p.value.label : p.value)));
@@ -148,12 +149,23 @@ export default function App() {
   const onLanding = !started || (round === 0 && !finished);
   const common = { round, total: TOTAL_ROUNDS, onAnswer: answer, onBack: round > 0 ? back : null };
 
-  // The line under the bulbs says what they are, then counts them down.
-  let caption = null;
-  if (!finished) {
-    if (onLanding) caption = <><strong>{SEASON_NUMBERS.length}</strong> seasons. One of them is yours.</>;
-    else if (lit.length >= SEASON_NUMBERS.length) caption = <>All <strong>{lit.length}</strong> still lit</>;
-    else caption = <><strong>{lit.length}</strong> still lit</>;
+  // The line under the lights says what they are, then says what each answer did.
+  const total = SEASON_NUMBERS.length;
+  const switchedOff = litBefore.length - lit.length;
+  let caption;
+  if (!started || onLanding) {
+    caption = <>Each light is one season of SNL. Your answers switch them off until one is left.</>;
+  } else if (finished) {
+    caption = <>The last light on is your season.</>;
+  } else if (lit.length >= total) {
+    caption = <>All <strong>{total}</strong> seasons still lit.</>;
+  } else {
+    caption = (
+      <>
+        <strong>{lit.length}</strong> {lit.length === 1 ? "season" : "seasons"} still lit.
+        {switchedOff > 0 ? ` Your answer switched off ${switchedOff}.` : ""}
+      </>
+    );
   }
 
   let body;

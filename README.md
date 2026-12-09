@@ -14,11 +14,11 @@ Nine questions. About two minutes.
 | 2 | What do you watch SNL for? Pick three of eleven. | Sets the baseline and chooses the next three questions. |
 | 3 to 5 | One follow-up for each of the three, in the order picked. | The bulk of the season scoring. |
 | 6 | Up to three cast members you cannot live without. | The heaviest round. The Oracle shows nine likely faces first. |
-| 7 | One taste question: the feel, the dealbreaker, or what the cast made after SNL. | Chosen for this fan. |
-| 8 | One sharp question from the lanes the fan did not pick. | Chosen for this fan. |
+| 7 | One taste question: the feel, the dealbreaker, or what the cast made after SNL. | Chosen for this fan. The answer list is shown whole. |
+| 8 | One sharp question from the lanes the fan did not pick. | Chosen for this fan. The answer list is shown whole. |
 | 9 | The moment that lives in your head. | The list is cut down to seasons still in the running. |
 
-The 52 bulbs across the top are the 52 seasons. They go dark as seasons fall out of reach, and a bulb that goes out stays out. The last one lit is the answer.
+The 52 lights across the top are the 52 seasons in order, 1975 on the left and this season on the right. They switch off as seasons fall out of reach, and a light that goes out stays out. The last one lit is the answer. The line under the lights says how many are left and how many the last answer switched off.
 
 ## The result
 

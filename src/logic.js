@@ -307,10 +307,11 @@ function trimToCandidates(question, scores, { keep = 6, wildcards = 2 } = {}) {
 export function rankQuestions(pool, scores) {
   const front = candidates(scores).filter((c) => scores[c.season] > 0);
   return pool.map((question) => {
-    // Score the trimmed version, since that is the one the fan answers.
-    const shown = trimToCandidates(question, scores);
-    const value = front.length >= 2 ? expectedSeparation(shown, front) * (question.lift || 1) : 0;
-    return { question: shown, value };
+    // These lists are shown whole. A fan who is asked for the best Update desk
+    // and cannot find Norm thinks the quiz forgot him. Only the moment round,
+    // which has 58 answers, is ever cut down.
+    const value = front.length >= 2 ? expectedSeparation(question, front) * (question.lift || 1) : 0;
+    return { question, value };
   });
 }
 
